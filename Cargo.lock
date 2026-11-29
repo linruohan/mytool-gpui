@@ -257,9 +257,9 @@ checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "as-raw-xcb-connection"
@@ -2314,7 +2314,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2327,7 +2327,7 @@ dependencies = [
  "gpui-pre-sum-tree",
  "html5ever",
  "instant",
- "itertools 0.13.0",
+ "itertools 0.14.0",
  "jiff",
  "lsp-types",
  "markdown",
@@ -2350,13 +2350,13 @@ dependencies = [
  "unicode-linebreak",
  "unicode-segmentation",
  "web-time",
- "windows 0.58.0",
+ "windows 0.62.2",
 ]
 
 [[package]]
 name = "gpui-component"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2368,7 +2368,7 @@ dependencies = [
  "gpui-pre-macros",
  "gpui-pre-sum-tree",
  "instant",
- "itertools 0.13.0",
+ "itertools 0.14.0",
  "jiff",
  "log",
  "lsp-types",
@@ -2432,13 +2432,13 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "uuid",
- "windows 0.58.0",
+ "windows 0.62.2",
 ]
 
 [[package]]
 name = "gpui-component-macros"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2774,7 +2774,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui-pre",
@@ -2785,13 +2785,13 @@ dependencies = [
  "uuid",
  "wayland-client",
  "web-time",
- "windows 0.58.0",
+ "windows 0.62.2",
 ]
 
 [[package]]
 name = "gpui-kit"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "gpui-base",
  "gpui-component",
@@ -2807,7 +2807,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "0.11.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#572ccca0f1947ed21111ef6e79074767d8221e11"
+source = "git+https://github.com/linruohan/gpui-kit.git#4a46de8479ae920c386c8ba255a353632a73a8ea"
 dependencies = [
  "anyhow",
  "gpui-pre",
@@ -3983,15 +3983,6 @@ dependencies = [
 
 [[package]]
 name = "itertools"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
-dependencies = [
- "either",
-]
-
-[[package]]
-name = "itertools"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
@@ -4765,9 +4756,9 @@ dependencies = [
 
 [[package]]
 name = "notify"
-version = "8.2.2"
+version = "9.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c41a04a5f59df9322cc657286dd2d79f90816119b22c5f847607c850110205ab"
+checksum = "5482d5bd11b91a337521980e5d52fe115bdccfb4c217099daaf0abd69159dc4e"
 dependencies = [
  "bitflags 2.13.2",
  "inotify",
@@ -4780,6 +4771,7 @@ dependencies = [
  "objc2-core-services",
  "walkdir",
  "windows-sys 0.61.2",
+ "xxhash-rust",
 ]
 
 [[package]]
@@ -9538,16 +9530,6 @@ dependencies = [
 
 [[package]]
 name = "windows"
-version = "0.58.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dd04d41d93c4992d421894c18c8b43496aa748dd4c081bac0dc93eb0489272b6"
-dependencies = [
- "windows-core 0.58.0",
- "windows-targets 0.52.6",
-]
-
-[[package]]
-name = "windows"
 version = "0.61.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9babd3a767a4c1aef6900409f85f5d53ce2544ccdfaa86dad48c91782c6d6893"
@@ -9626,19 +9608,6 @@ dependencies = [
 
 [[package]]
 name = "windows-core"
-version = "0.58.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ba6d44ec8c2591c134257ce647b7ea6b20335bf6379a27dac5f1641fcf59f99"
-dependencies = [
- "windows-implement 0.58.0",
- "windows-interface 0.58.0",
- "windows-result 0.2.0",
- "windows-strings 0.1.0",
- "windows-targets 0.52.6",
-]
-
-[[package]]
-name = "windows-core"
 version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c0fdd3ddb90610c7638aa2b3a3ab2904fb9e5cdbecc643ddb3647212781c4ae3"
@@ -9698,17 +9667,6 @@ dependencies = [
 
 [[package]]
 name = "windows-implement"
-version = "0.58.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bbd5b46c938e506ecbce286b6628a02171d56153ba733b6c741fc627ec9579b"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "windows-implement"
 version = "0.60.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf"
@@ -9723,17 +9681,6 @@ name = "windows-interface"
 version = "0.57.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29bee4b38ea3cde66011baa44dba677c432a78593e202392d1e9070cf2a7fca7"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "windows-interface"
-version = "0.58.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "053c4c462dc91d3b1504c6fe5a726dd15e216ba718e84a0e46a88fbe5ded3515"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -9816,15 +9763,6 @@ dependencies = [
 
 [[package]]
 name = "windows-result"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d1043d8214f791817bab27572aaa8af63732e11bf84aa21a45a78d6c317ae0e"
-dependencies = [
- "windows-targets 0.52.6",
-]
-
-[[package]]
-name = "windows-result"
 version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "56f42bd332cc6c8eac5af113fc0c1fd6a8fd2aa08a0119358686e5160d0586c6"
@@ -9839,16 +9777,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
 dependencies = [
  "windows-link 0.2.1",
-]
-
-[[package]]
-name = "windows-strings"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4cd9b125c486025df0eabcb585e62173c6c9eddcec5d117d3b6e8c30e2ee4d10"
-dependencies = [
- "windows-result 0.2.0",
- "windows-targets 0.52.6",
 ]
 
 [[package]]
@@ -10358,6 +10286,12 @@ name = "xmlwriter"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
+
+[[package]]
+name = "xxhash-rust"
+version = "0.8.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
 
 [[package]]
 name = "y4m"
