@@ -267,9 +267,9 @@ dependencies = [
 
 [[package]]
 name = "android_system_properties"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
+checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
 dependencies = [
  "libc",
 ]
@@ -287,9 +287,9 @@ dependencies = [
 
 [[package]]
 name = "anstyle"
-version = "1.0.14"
+version = "1.0.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
+checksum = "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
 
 [[package]]
 name = "anyhow"
@@ -2191,9 +2191,9 @@ checksum = "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"
 
 [[package]]
 name = "futures-lite"
-version = "2.6.1"
+version = "2.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f78e10609fe0e0b3f4157ffab1876319b5b0db102a2c60dc4626306dc46b44ad"
+checksum = "28aadd44bf60a243dd4f49b467a5ff30fee9e4dbaed326795d433ffa8a561730"
 dependencies = [
  "fastrand",
  "futures-core",
@@ -2407,7 +2407,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2449,7 +2449,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2531,7 +2531,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2866,7 +2866,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui-pre",
@@ -2883,7 +2883,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "gpui-base",
  "gpui-component",
@@ -2899,7 +2899,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#b32d1f648c7559b90323cc8149ac9877eb9afc7f"
+source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
 dependencies = [
  "anyhow",
  "gpui-pre",
@@ -4472,11 +4472,11 @@ dependencies = [
 
 [[package]]
 name = "mac_address"
-version = "1.2.1"
+version = "1.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f3d0581a75c45969c63afd2bb87b1d8b25cfcc556c7a918cf9bb13b0fe8d2381"
+checksum = "dc044e573034e3d1f65e0fcee4467a6dc5720951cdb7ac2d16a32301ca9b4a29"
 dependencies = [
- "nix 0.31.4",
+ "nix 0.32.0",
  "serde",
  "windows-sys 0.61.2",
 ]
@@ -4807,9 +4807,9 @@ dependencies = [
 
 [[package]]
 name = "nix"
-version = "0.31.4"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7"
+checksum = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"
 dependencies = [
  "bitflags 2.13.2",
  "cfg-if",
@@ -5865,9 +5865,9 @@ dependencies = [
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.18"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "piper"
@@ -6759,9 +6759,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.46"
+version = "0.23.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
 dependencies = [
  "once_cell",
  "ring",
@@ -10334,9 +10334,9 @@ dependencies = [
 
 [[package]]
 name = "xcursor"
-version = "0.3.11"
+version = "0.3.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "163b33ed8786455e2fa5d72f554057ce3f3182425434f756cd39c99839d88e23"
+checksum = "083a6e8d274c0502e7dc9b37f9bc26fdaf666efc9002c38815ea50d19a179aac"
 
 [[package]]
 name = "xdg-home"
