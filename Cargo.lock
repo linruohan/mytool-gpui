@@ -561,9 +561,9 @@ dependencies = [
 
 [[package]]
 name = "async-task"
-version = "4.7.1"
+version = "4.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8b75356056920673b02621b35afd0f7dda9306d03c79a30f5c56c44cf256e3de"
+checksum = "ba73fde82d895a41b0f864a3657264424d9804474e343edc5ca2a4a804218736"
 
 [[package]]
 name = "async-trait"
@@ -2407,7 +2407,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2449,7 +2449,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2531,7 +2531,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2866,7 +2866,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui-pre",
@@ -2883,7 +2883,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "gpui-base",
  "gpui-component",
@@ -2899,7 +2899,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "0.12.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#cf075146c78b44293b351ce92dd1451dba3297b5"
+source = "git+https://github.com/linruohan/gpui-kit.git#486cbd231d1c0f9f49b1dc2956235030aa9563cc"
 dependencies = [
  "anyhow",
  "gpui-pre",
@@ -5928,16 +5928,16 @@ dependencies = [
 
 [[package]]
 name = "polling"
-version = "3.11.0"
+version = "3.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d0e4f59085d47d8241c88ead0f274e8a0cb551f3625263c05eb8dd897c34218"
+checksum = "7ef68681b8567f8908e84dbaf3e0ca8d6200671d9c4b6b791b6ced20341465bb"
 dependencies = [
  "cfg-if",
  "concurrent-queue",
  "hermit-abi",
  "pin-project-lite",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -6759,9 +6759,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.47"
+version = "0.23.48"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
+checksum = "86c8de8f13bac4bb046743409c751e2343621c0293a805c143ede57c5c95c3f8"
 dependencies = [
  "once_cell",
  "ring",
@@ -8494,13 +8494,12 @@ dependencies = [
 
 [[package]]
 name = "tree-sitter"
-version = "0.26.13"
+version = "0.27.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17ebdd3a5a7e28a1890b876fdbd0c3c0fe0a6336cffaa104f11b9f720c9daa29"
+checksum = "37b2bed8f39a73439f3b0b7ed8f452be5d2911b5e9da69d352ef113bb7448fb8"
 dependencies = [
  "cc",
  "regex",
- "regex-syntax",
  "serde_json",
  "streaming-iterator",
  "tree-sitter-language",
