@@ -792,9 +792,9 @@ dependencies = [
 
 [[package]]
 name = "block-buffer"
-version = "0.12.1"
+version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa"
+checksum = "b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7"
 dependencies = [
  "hybrid-array",
 ]
@@ -841,9 +841,9 @@ dependencies = [
 
 [[package]]
 name = "borsh"
-version = "1.8.1"
+version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "553c5d846a6ba5150c65e3b1b8ec073bcf1abc20f9b7220de384a4443ea4e20a"
+checksum = "8a1f4a482976d8fcdf7c3077aace5d52caadd1a736cd79dbceeb339a934c6706"
 dependencies = [
  "borsh-derive",
  "bytes",
@@ -852,9 +852,9 @@ dependencies = [
 
 [[package]]
 name = "borsh-derive"
-version = "1.8.1"
+version = "1.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12cdfe656708a01f89b451a7d36466e6fe6c414de0aa18fc54f864f6f9ca9f56"
+checksum = "b1a69e8200f49ed7aa75b19107fae0a78aaf87356cb2383f959e4933a22f44c5"
 dependencies = [
  "once_cell",
  "proc-macro-crate",
@@ -1546,7 +1546,7 @@ version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f1dd6dbb5841937940781866fa1281a1ff7bd3bf827091440879f9994983d5c2"
 dependencies = [
- "block-buffer 0.12.1",
+ "block-buffer 0.12.2",
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
 ]
@@ -2405,7 +2405,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2417,7 +2417,6 @@ dependencies = [
  "gpui-pre-macros",
  "gpui-pre-sum-tree",
  "html5ever",
- "instant",
  "itertools 0.14.0",
  "jiff 1.1.0",
  "lsp-types",
@@ -2447,7 +2446,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2458,7 +2457,6 @@ dependencies = [
  "gpui-pre",
  "gpui-pre-macros",
  "gpui-pre-sum-tree",
- "instant",
  "itertools 0.14.0",
  "jiff 1.1.0",
  "log",
@@ -2523,13 +2521,14 @@ dependencies = [
  "unicode-segmentation",
  "unicode-width",
  "uuid",
+ "web-time",
  "windows 0.62.2",
 ]
 
 [[package]]
 name = "gpui-component-macros"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2880,7 +2879,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui-pre",
@@ -2897,7 +2896,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "gpui-base",
  "gpui-component",
@@ -2913,7 +2912,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#86149ef67be8fb9a3ac45477e95be1bc9af87455"
+source = "git+https://github.com/linruohan/gpui-kit.git#655fde8dcf5a1cc3528a58fdd0b822e100b590c7"
 dependencies = [
  "anyhow",
  "gpui-pre",
@@ -3672,9 +3671,9 @@ dependencies = [
 
 [[package]]
 name = "hyper"
-version = "1.13.0"
+version = "1.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "229c6ff5584df4c6becbfe00567128bac768c8cd32ebc8a8366bd81ed072e8f3"
+checksum = "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -4012,18 +4011,6 @@ checksum = "879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01"
 dependencies = [
  "block-padding",
  "generic-array",
-]
-
-[[package]]
-name = "instant"
-version = "0.1.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0242819d153cba4b4b05a5a8f2a7e9bbf97b6055b2a002b395c96b5ff3c0222"
-dependencies = [
- "cfg-if",
- "js-sys",
- "wasm-bindgen",
- "web-sys",
 ]
 
 [[package]]
@@ -4508,9 +4495,9 @@ checksum = "c41e0c4fef86961ac6d6f8a82609f55f31b05e4fce149ac5710e439df7619ba4"
 
 [[package]]
 name = "mac-notification-sys"
-version = "0.6.15"
+version = "0.6.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd604973958ddcc11b561193c0fb96ba146506ef2f231ef2e7c35fd2cbc9beca"
+checksum = "3742d444d053d3eef0787b08bebde4839dd4540195c8313d119dc4eccbc444a5"
 dependencies = [
  "cc",
  "log",
