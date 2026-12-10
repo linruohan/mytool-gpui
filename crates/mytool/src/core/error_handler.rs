@@ -510,7 +510,7 @@ mod tests {
     fn app_error_display_uses_locale() {
         let cancelled = AppError::Cancelled.to_string();
         assert!(
-            cancelled == t!("todo.error.log.cancelled").to_string()
+            cancelled == t!("todo.error.log.cancelled")
                 || cancelled.contains("cancelled")
                 || cancelled.contains("取消")
         );

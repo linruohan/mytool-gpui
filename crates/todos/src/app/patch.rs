@@ -127,7 +127,7 @@ impl PatchManager {
                     current.pop();
                 }
                 statements.push(current.trim().to_string());
-                current = String::new();
+                current.clear();
                 continue;
             }
 
@@ -138,7 +138,7 @@ impl PatchManager {
                     current.pop();
                 }
                 statements.push(current.trim().to_string());
-                current = String::new();
+                current.clear();
             }
         }
 

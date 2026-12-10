@@ -128,6 +128,8 @@ pub fn create_new_window_with_size<F, E>(
     }
     let window_bounds = Bounds::centered(None, window_size, cx);
     let title = SharedString::from(title.to_string());
+    // open_window 的构建闭包需要 'static，因此把标题克隆一份移入闭包
+    let story_title = title.clone();
 
     cx.spawn(async move |cx| {
         let options = WindowOptions {
@@ -142,10 +144,11 @@ pub fn create_new_window_with_size<F, E>(
             ..Default::default()
         };
 
+        // gpui 0.3.0 的 open_window 返回 Task<Result<WindowHandle>>，需要先 await 再解包
         let window = cx
-            .open_window(options, |window, cx| {
+            .open_window(options, move |window, cx| {
                 let view = crate_view_fn(window, cx);
-                let story_root = cx.new(|cx| StoryRoot::new(title.clone(), view, window, cx));
+                let story_root = cx.new(|cx| StoryRoot::new(story_title.clone(), view, window, cx));
 
                 // Set focus to the StoryRoot to enable it's actions.
                 let focus_handle = story_root.focus_handle(cx);
@@ -157,6 +160,7 @@ pub fn create_new_window_with_size<F, E>(
 
                 cx.new(|cx| Root::new(story_root, window, cx))
             })
+            .await
             .expect("failed to open window");
 
         window.update(cx, |_, window, _| {

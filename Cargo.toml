@@ -8,10 +8,11 @@ resolver = "2"
 # inner crates
 todos = { path = "crates/todos" }     # todos库，提供核心的任务管理功能
 gconfig = { path = "crates/gconfig" } # 全局配置管理库
-# gpui - 与 gpui-component 保持一致，使用 crates.io 上的 gpui-pre（zed gpui 快照）
+# gpui - 必须与 gpui-kit 0.13.0 依赖的官方家族版本完全一致（crates.io 上的 gpui 0.3.0）
+# 版本错位会导致依赖图出现两套 gpui 类型系统，引发数百个 E0599/E0277/E0308 级联错误
 # 启用 profiler feature 以导出 FrameTiming/FrameTimingCollector
-gpui = { package = "gpui-pre", version = "0.3.14", features = ["profiler"] }
-gpui_platform = { package = "gpui-pre-platform", version = "0.3.14", features = [
+gpui = { version = "=0.3.0", features = ["profiler"] }
+gpui_platform = { version = "=0.3.0", features = [
     "font-kit",
     "x11",
     "wayland",
@@ -96,15 +97,15 @@ debug = 0
 [profile.dev.package]
 # 对所有依赖使用最高优化级别以加速编译
 "*" = { opt-level = 3 }
-# 以下包保持原有配置，但已被上面的 "*" 覆盖
+# 以下包保持原有配置（注意：未出现在依赖图中的 spec 会触发告警，已移除 rustybuzz）
 resvg = { opt-level = 3 }
-rustybuzz = { opt-level = 3 }
 taffy = { opt-level = 3 }
 ttf-parser = { opt-level = 3 }
-# 注意：profile package spec 使用真实 crate 包名（gpui-pre 系列），而非 lib 名
-gpui-pre = { opt-level = 3 }
-gpui-pre-platform = { opt-level = 3 }
-gpui-pre-macros = { opt-level = 3 }
+# 注意：profile package spec 使用真实 crate 包名（gpui 官方家族），而非 lib 名
+gpui = { opt-level = 3 }
+gpui_platform = { opt-level = 3 }
+gpui-macros = { opt-level = 3 }
+gpui_sum_tree = { opt-level = 3 }
 tree-sitter = { opt-level = 3 }
 
 [profile.release]
