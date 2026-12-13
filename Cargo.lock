@@ -2507,7 +2507,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2516,6 +2516,7 @@ dependencies = [
  "data-url",
  "futures",
  "gpui",
+ "gpui-fast",
  "gpui-pre-macros",
  "gpui_sum_tree",
  "html5ever",
@@ -2548,7 +2549,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2556,6 +2557,7 @@ dependencies = [
  "gpui",
  "gpui-base",
  "gpui-component-macros",
+ "gpui-fast",
  "gpui-kit-assets",
  "gpui-pre-macros",
  "gpui_sum_tree",
@@ -2631,7 +2633,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2663,6 +2665,7 @@ dependencies = [
  "gpui-pre-shared-string",
  "gpui-pre-sum-tree",
  "gpui-pre-util",
+ "hdrhistogram",
  "heapless",
  "icu_segmenter",
  "image",
@@ -2702,6 +2705,7 @@ dependencies = [
  "uuid",
  "waker-fn",
  "windows 0.62.2",
+ "zed-scap 0.0.8-zed",
 ]
 
 [[package]]
@@ -2982,10 +2986,11 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "core-graphics 0.24.0",
  "gpui",
+ "gpui-fast",
  "libc",
  "objc2-core-foundation",
  "objc2-io-kit",
@@ -2999,11 +3004,12 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "gpui",
  "gpui-base",
  "gpui-component",
+ "gpui-fast",
  "gpui-fast-platform",
  "gpui-fast-web",
  "gpui-kit-assets",
@@ -3015,10 +3021,11 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "0.13.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#0800387a2bdb0218cc6943749af564e271d59c06"
+source = "git+https://github.com/linruohan/gpui-kit.git#b3675d43d6a2caddb730ec33b2f05ba145e47ba6"
 dependencies = [
  "anyhow",
  "gpui",
+ "gpui-fast",
  "log",
  "reqwest",
  "rust-embed",
