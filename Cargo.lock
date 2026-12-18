@@ -416,7 +416,7 @@ dependencies = [
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
- "zbus 6.6.0",
+ "zbus 6.7.0",
 ]
 
 [[package]]
@@ -1014,9 +1014,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.14.0"
+version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"
+checksum = "6bcc41d6ea6a5a81790848dd0b869637a838ca83a3947105d9d9e415cb25f915"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -2464,7 +2464,7 @@ dependencies = [
 [[package]]
 name = "gpui-base"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2488,6 +2488,7 @@ dependencies = [
  "raw-window-handle",
  "regex",
  "ropey",
+ "rustc-hash 2.1.5",
  "schemars",
  "serde",
  "serde_json",
@@ -2505,7 +2506,7 @@ dependencies = [
 [[package]]
 name = "gpui-component"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2588,7 +2589,7 @@ dependencies = [
 [[package]]
 name = "gpui-component-macros"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2961,7 +2962,7 @@ dependencies = [
 [[package]]
 name = "gpui-fps"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "core-graphics",
  "gpui",
@@ -2978,7 +2979,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -2994,7 +2995,7 @@ dependencies = [
 [[package]]
 name = "gpui-kit-assets"
 version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#1268b91d2ee5886558fc6e2ef5d2146140b7e8fb"
+source = "git+https://github.com/linruohan/gpui-kit.git#099f772f1fa0f56b24ac5b7d2468a1ae97235660"
 dependencies = [
  "anyhow",
  "gpui",
@@ -4307,9 +4308,9 @@ dependencies = [
 
 [[package]]
 name = "kurbo"
-version = "0.13.1"
+version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b60dfc32f652b926df6192e55525b16d186c69d47876c3ead4da5cc9f8450e2"
+checksum = "d81955189231c3ba88324091588384f55ff31b2b651958892675a852cc0237ed"
 dependencies = [
  "arrayvec",
  "euclid",
@@ -4960,7 +4961,7 @@ dependencies = [
  "mac-notification-sys",
  "serde",
  "tauri-winrt-notification",
- "zbus 6.6.0",
+ "zbus 6.7.0",
 ]
 
 [[package]]
@@ -5584,7 +5585,7 @@ dependencies = [
  "serde_bytes",
  "sha2 0.11.3",
  "subtle",
- "zbus 6.6.0",
+ "zbus 6.7.0",
  "zeroize",
  "zgvariant",
 ]
@@ -10649,9 +10650,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "6.6.0"
+version = "6.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e0ea2f1a9da0558d47969ca08a4bb5397aa0a2d1e700e599c72f2064b2c0abe"
+checksum = "2a8c461d636f331358562cc0c05910b6d63ab7303b60924a0700519c8897b12e"
 dependencies = [
  "async-trait",
  "bitflags 2.13.2",
@@ -10660,19 +10661,18 @@ dependencies = [
  "hex",
  "libc",
  "ordered-stream",
- "rustix",
  "serde",
  "serde_repr",
- "socket2",
  "tokio",
  "tracing",
  "uds_windows",
  "uuid",
  "windows-sys 0.61.2",
  "winnow 1.0.5",
- "zbus_macros 6.6.0",
+ "zbus_macros 6.7.0",
  "zbus_utils",
  "zcheapstr",
+ "zocket",
  "zruntime",
 ]
 
@@ -10730,9 +10730,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "6.6.0"
+version = "6.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f6101224e3a5ff01f23f19510837e30aae926060869781b79f7b230203420c26"
+checksum = "f6bc57be3bd8340a795ebb65f39c3ba2af7d154fdebb1956b3f45df9343f1810"
 dependencies = [
  "proc-macro2",
  "quote",
