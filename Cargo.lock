@@ -712,9 +712,9 @@ dependencies = [
 
 [[package]]
 name = "base62"
-version = "2.2.6"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a3a647dce9631f152a99ec16cfc09267ae55fe280d5dc288964027d458076323"
+checksum = "84e9c8874692250393ab7171cda29ebd106778dfaeda25eb8adcdf8e0281b2f9"
 
 [[package]]
 name = "base64"
@@ -2463,12 +2463,12 @@ dependencies = [
 
 [[package]]
 name = "gpui-base"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "aho-corasick",
  "anyhow",
- "ashpd 0.13.13",
+ "ashpd 0.14.3",
  "async-channel",
  "data-url",
  "futures",
@@ -2505,8 +2505,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-component"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "anyhow",
  "core-text",
@@ -2588,8 +2588,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-component-macros"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -2599,9 +2599,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40c4466236cb0d02818afc625222bf6189ae9b4e8013c57c6df3cadaab304d39"
+checksum = "f7124dfc2d1ac20f672de5723b8bbe9d13e25e7c099854c80f9e8f9a86324c69"
 dependencies = [
  "accesskit 0.25.2",
  "anyhow",
@@ -2663,9 +2663,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-apple"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f02857bf7e02597504f9439e4c2ee462140eccd5a30cbfcb4cdfff572373286e"
+checksum = "2b5d220867f350a7c9c2360efb2029d02e5e0db20dacd6a8581e2e839a74c63b"
 dependencies = [
  "anyhow",
  "async-task",
@@ -2702,9 +2702,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-d3d11"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bc27ced73eaaed02d6285aac2e3790e2d190fa40281aacc0e128707df40bdf7"
+checksum = "aa510f3e9f7fab0440928a7e65b9e41547fc415a99ab2b195e1eb5161a9f5393"
 dependencies = [
  "anyhow",
  "etagere 0.3.1",
@@ -2720,9 +2720,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-ios"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "573196ed10ad6c128c83685ef5eafa60165762289d015f1b94cb5ea44f3aac1d"
+checksum = "97c61f80d2d65e07388e69cb8e3cd85cb8da92740f46523bdbd0c10616d37e26"
 dependencies = [
  "anyhow",
  "block2 0.6.2",
@@ -2742,9 +2742,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-linux"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d70b560ad4935053b3846294c408b65441a04ea501d1a3aaa3a22ae075a09199"
+checksum = "6cc51a31e5e6ced7a24010af692016d99c3748c5aaa00873e6f9179dd94e24ec"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_unix 0.24.2",
@@ -2781,14 +2781,14 @@ dependencies = [
  "wayland-protocols-wlr",
  "x11rb",
  "xkbcommon 0.9.0",
- "zed-xim 0.4.0-zed",
+ "zed-xim",
 ]
 
 [[package]]
 name = "gpui-fast-macos"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f5c6dbbe6012cd4cd0645f846b522a6ca65ebb434d0fdac8e31a9965c6b3d90e"
+checksum = "3e15462c66a6e085ed8456618f5f4d0d5747d436eb6ee7731dd1397af796b28d"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_macos 0.27.3",
@@ -2826,9 +2826,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-macros"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dda06254962656340b520a1063619dc58df3b15a80f9afc4f88cd48b10ee253e"
+checksum = "7f2827bfd92abc7d10017522ed5cc37a687fc6cad7b35692cd0d222754c0cf3c"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -2838,9 +2838,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-platform"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c76174fd190eac7ae476fc2ae20fc39f431dbc2f45f61e4d18860a9829e4ce6b"
+checksum = "6a53b139b48bb16be453ca55c592533226a985eaa88fcfed084dc37da3be7e63"
 dependencies = [
  "anyhow",
  "console_error_panic_hook",
@@ -2854,9 +2854,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-scheduler"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fee2319abae6f68438f86f421ea51d54b8eacfe5c1e334a9fc94e3c6e3f82385"
+checksum = "a973a9a7b4d5636358692691f50fb5026ef2660a2882cd929687bd50d30fad08"
 dependencies = [
  "async-task",
  "backtrace",
@@ -2870,9 +2870,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-web"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7df2e8b81e9fe258a7e24d0ddf12d585380a0d740b8847afa3ab2cb6aef21c65"
+checksum = "a553913edb933c7d371ff63894e5785b844b90d2280e5d27737241962bf482d2"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -2901,9 +2901,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-wgpu"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e885157c304d7c41a92b4f3e48bb7c178645e14b0c1025ca37a27414957eb96e"
+checksum = "7df1e27a9689cb0d26b5107473baacd1210dae6ef12913b98f5f253a683731e9"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2930,9 +2930,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-fast-windows"
-version = "0.1.23"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "990758fb623aff96f8d097d103cd41e6ad1c6538ae9399c8d3346b0b99a703ab"
+checksum = "43c0ec15494d9264a6e012b932775a330b58fa58b16bcd85e4c615f3b3037e6e"
 dependencies = [
  "accesskit 0.25.2",
  "accesskit_windows 0.35.3",
@@ -2961,8 +2961,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-fps"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "core-graphics",
  "gpui",
@@ -2978,8 +2978,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -2994,8 +2994,8 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit-assets"
-version = "1.0.0"
-source = "git+https://github.com/linruohan/gpui-kit.git#f459ec1ad15a9d1cddc5377132ea1b86118f0397"
+version = "1.1.0"
+source = "git+https://github.com/linruohan/gpui-kit.git#194df3705fcc419b31bc384df8fb329db0e10113"
 dependencies = [
  "anyhow",
  "gpui",
@@ -3179,7 +3179,7 @@ dependencies = [
  "x11rb",
  "xkbcommon 0.8.0",
  "zed-scap",
- "zed-xim 0.3.0",
+ "zed-xim",
 ]
 
 [[package]]
@@ -4952,9 +4952,9 @@ dependencies = [
 
 [[package]]
 name = "notify-rust"
-version = "4.19.0"
+version = "4.19.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57da5b5d3b7809bf71858da5a2818c3404ca4688c02c8abecdda0fcdec235df3"
+checksum = "218ebf2ec539038fbd9ffbc292e78a186586efcf1e39e51a2df102d0b9b4ef46"
 dependencies = [
  "futures-lite",
  "log",
@@ -5642,9 +5642,9 @@ dependencies = [
 
 [[package]]
 name = "ordered-stream"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9aa2b01e1d916879f73a53d01d1d6cee68adbb31d6d9177a8cfce093cced1d50"
+checksum = "7e27344bab6bd370563c941d3bc338c1af8c6b93245abbe4a9a75f7c03a8c41f"
 dependencies = [
  "futures-core",
  "pin-project-lite",
@@ -8331,20 +8331,19 @@ dependencies = [
 
 [[package]]
 name = "tokio"
-version = "1.54.2"
+version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
  "tokio-macros",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-link 0.101.0",
 ]
 
 [[package]]
@@ -10437,24 +10436,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "xim-ctext"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ac61a7062c40f3c37b6e82eeeef835d5cc7824b632a72784a89b3963c33284c"
-dependencies = [
- "encoding_rs",
-]
-
-[[package]]
-name = "xim-parser"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5dcee45f89572d5a65180af3a84e7ddb24f5ea690a6d3aa9de231281544dd7b7"
-dependencies = [
- "bitflags 2.13.2",
-]
-
-[[package]]
 name = "xkbcommon"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10875,20 +10856,6 @@ dependencies = [
  "x11rb",
  "zed-xim-ctext",
  "zed-xim-parser",
-]
-
-[[package]]
-name = "zed-xim"
-version = "0.4.0-zed"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0c0b46ed118eba34d9ba53d94ddc0b665e0e06a2cf874cfa2dd5dec278148642"
-dependencies = [
- "ahash",
- "hashbrown 0.14.5",
- "log",
- "x11rb",
- "xim-ctext",
- "xim-parser",
 ]
 
 [[package]]
