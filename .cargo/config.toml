@@ -1,9 +1,9 @@
 [build]
-rustc-wrapper = "sccache"  # 确保 sccache 被使用
+#rustc-wrapper = "sccache"  # 确保 sccache 被使用
 
 [profile.dev]
-codegen-units = 256        # 最大化并行编译
-incremental = true         # 增量编译
+codegen-units = 256 # 最大化并行编译
+incremental = true  # 增量编译
 
 [profile.dev.package]
 # 对重量级依赖使用最高优化级别，减少运行时开销
@@ -43,12 +43,16 @@ codegen-backend = true
 # Windows MSVC 平台：Release 模式使用 LLVM，Debug 模式可用 Cranelift
 # 由于 Cranelift + Release 可能出现链接错误，这里默认使用 LLVM
 rustflags = [
-    "-C", "link-arg=/STACK:8000000",
-    "-C", "link-arg=/MANIFEST:NO",
+    "-C",
+    "link-arg=/STACK:8000000",
+    "-C",
+    "link-arg=/MANIFEST:NO",
     # 使用 LLVM 的 LLD 链接器替代默认链接器，大幅提升链接速度
-    "-C", "linker=lld-link",
+    "-C",
+    "linker=lld-link",
     # 减少调试信息以加速编译
-    "-C", "debuginfo=0",
+    "-C",
+    "debuginfo=0",
 ]
 
 # 如果你想在 Debug 模式下使用 Cranelift，可以临时设置环境变量：
@@ -58,7 +62,10 @@ rustflags = [
 [target.x86_64-pc-windows-gnu]
 linker = "x86_64-w64-mingw32-gcc"
 rustflags = [
-    "-C", "link-args=-Wl,--stack,8000000",
-    "-C", "link-arg=-fuse-ld=lld",
-    "-C", "debuginfo=0"
+    "-C",
+    "link-args=-Wl,--stack,8000000",
+    "-C",
+    "link-arg=-fuse-ld=lld",
+    "-C",
+    "debuginfo=0",
 ]
