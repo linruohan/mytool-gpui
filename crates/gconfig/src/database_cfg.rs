@@ -73,7 +73,7 @@ impl DatabaseConfig {
                 .unwrap_or_else(|| PathBuf::from("."))
                 .join(db_path)
         };
-        format!("sqlite://{}?mode=rwc", absolute_path.display())
+        format!("sqlite://{}?mode=rwc", absolute_path.display().to_string().replace('\\', "/"))
     }
 
     /// 获取数据库主机

@@ -1,8 +1,8 @@
-[package]
+﻿[package]
 edition = "2024"
 name = "mytool"
 publish = false
-version = "0.1.1"
+version = "0.1.2"
 [dependencies]
 anyhow.workspace = true
 jiff.workspace = true

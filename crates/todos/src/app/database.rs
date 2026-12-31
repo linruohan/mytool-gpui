@@ -22,7 +22,7 @@ async fn init_sqlite_db(db_config: &gconfig::DatabaseConfig) -> Result<DatabaseC
     let db_path = resolve_db_path(db_config.sqlite_path());
     // 🚀 修复 (2026-05-17)：移除 cache=shared 减少锁竞争
     // cache=shared 可能导致多个连接间的锁竞争，特别是在高并发情况下
-    let base_url = format!("sqlite://{}?mode=rwc", db_path);
+    let base_url = format!("sqlite://{}?mode=rwc", db_path.replace('\\', "/"));
 
     let mut options = ConnectOptions::new(base_url);
 
