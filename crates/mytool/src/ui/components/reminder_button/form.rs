@@ -1,0 +1,247 @@
+use super::*;
+
+/// 提醒设置表单
+/// 负责管理提醒添加表单的 UI 和交互逻辑
+pub struct ReminderForm {
+    /// 父组件引用
+    parent: Entity<ReminderButtonState>,
+    /// 焦点句柄
+    focus_handle: FocusHandle,
+    /// 日期选择器
+    date_picker: Entity<DatePickerState>,
+    /// 时间选择
+    time_select: Entity<SelectState<Vec<&'static str>>>,
+    /// 当前选中的日期字符串
+    current_date: String,
+    /// 当前选中的时间
+    current_time: String,
+    /// 订阅列表
+    _subscriptions: Vec<gpui::Subscription>,
+}
+
+impl ReminderForm {
+    /// 创建新的提醒表单
+    pub fn new(
+        parent: Entity<ReminderButtonState>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let date_picker = cx.new(|cx| DatePickerState::new(window, cx));
+        let current_time = "09:00";
+        let time_index = Self::time_options().iter().position(|t| *t == current_time).unwrap_or(0);
+        let time_select = cx.new(|cx| {
+            SelectState::new(
+                Self::time_options(),
+                Some(IndexPath::default().row(time_index)),
+                window,
+                cx,
+            )
+        });
+
+        let _subscriptions = vec![
+            cx.subscribe_in(&date_picker, window, Self::on_date_picker_event),
+            cx.subscribe_in(&time_select, window, Self::on_time_select_event),
+        ];
+
+        Self {
+            parent,
+            focus_handle: cx.focus_handle(),
+            date_picker,
+            time_select,
+            current_date: String::new(),
+            current_time: current_time.to_string(),
+            _subscriptions,
+        }
+    }
+
+    /// 从父组件同步状态
+    pub fn sync_from_parent(
+        &mut self,
+        parent: &ReminderButtonState,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.current_date = parent.current_date.clone();
+        self.current_time = parent.current_time.clone();
+        if !self.current_time.is_empty() {
+            let time = self.current_time.as_str();
+            if let Some(option) = Self::time_options().into_iter().find(|t| *t == time) {
+                self.time_select.update(cx, |select, cx| {
+                    select.set_selected_value(&option, window, cx);
+                });
+            }
+        }
+
+        // 如果有日期，同步到日期选择器
+        if !self.current_date.is_empty()
+            && let Some(date) = todos::utils::parse_date(&self.current_date)
+        {
+            self.date_picker.update(cx, |picker, cx| {
+                picker.set_date(date, window, cx);
+            });
+        }
+
+        cx.notify();
+    }
+
+    /// 处理日期选择器事件
+    fn on_date_picker_event(
+        &mut self,
+        _state: &Entity<DatePickerState>,
+        event: &DatePickerEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let DatePickerEvent::Change(date) = event;
+        self.current_date = date.format("%Y-%m-%d").unwrap_or_default().to_string();
+        cx.notify();
+
+        let focus_handle = self.focus_handle.clone();
+        window.defer(cx, move |window, cx| {
+            println!("Setting focus to form after date selection");
+            focus_handle.focus(window, cx);
+        });
+    }
+
+    fn on_time_select_event(
+        &mut self,
+        _state: &Entity<SelectState<Vec<&'static str>>>,
+        event: &SelectEvent<Vec<&'static str>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let SelectEvent::Confirm(Some(time)) = event {
+            self.current_time = time.to_string();
+            self.parent.update(cx, |parent, _| {
+                parent.current_time = time.to_string();
+            });
+            let focus_handle = self.focus_handle.clone();
+            window.defer(cx, move |window, cx| {
+                focus_handle.focus(window, cx);
+            });
+            cx.notify();
+        }
+    }
+
+    fn time_options() -> Vec<&'static str> {
+        vec!["09:00", "12:00", "17:30", "20:00"]
+    }
+
+    /// 处理添加提醒
+    fn on_add_reminder(&mut self, cx: &mut Context<Self>) {
+        if let Err(e) = self.try_add_reminder(cx) {
+            cx.emit(ReminderButtonEvent::Error(Box::new(e)));
+        }
+    }
+
+    /// 尝试添加提醒
+    fn try_add_reminder(&mut self, cx: &mut Context<Self>) -> ReminderResult<()> {
+        if self.current_date.is_empty() {
+            return Err(ReminderError::InvalidDate("Date is required".to_string()));
+        }
+
+        // 从父组件获取 item_id
+        let item_id = self.parent.read(cx).item_id.clone();
+        let is_temp_id = item_id.is_empty() || item_id.starts_with("temp_");
+
+        let due_str = format!("{} {}:00", self.current_date, self.current_time);
+
+        let reminder = ReminderModel {
+            id: Uuid::new_v4().to_string(),
+            item_id: Some(item_id),
+            due: Some(due_str),
+            reminder_type: Some("time".to_string()),
+            ..Default::default()
+        };
+
+        // 通知父组件添加提醒
+        self.parent.update(cx, |parent, cx| {
+            // 先更新本地状态
+            parent.add_reminder_internal(Arc::new(reminder.clone()), cx);
+
+            if is_temp_id {
+                // 如果是临时 ID，将提醒添加到待保存列表
+                tracing::debug!(
+                    "Item ID is temporary ({}), deferring reminder save",
+                    reminder.item_id.as_ref().unwrap_or(&String::new())
+                );
+                parent.pending_reminders.push(reminder);
+            } else {
+                // 如果是真实 ID，立即保存到数据库
+                tracing::debug!(
+                    "Item ID is real ({}), saving reminder immediately",
+                    reminder.item_id.as_ref().unwrap_or(&String::new())
+                );
+                add_reminder(reminder, cx);
+            }
+        });
+
+        Ok(())
+    }
+
+    /// 设置默认日期为今天
+    pub fn set_default_date(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let today = todos::utils::today_local();
+        self.date_picker.update(cx, |picker, cx| {
+            picker.set_date(today, window, cx);
+        });
+        self.current_date = todos::utils::format_date(today);
+        cx.notify();
+    }
+}
+
+impl Focusable for ReminderForm {
+    fn focus_handle(&self, _cx: &App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl EventEmitter<DismissEvent> for ReminderForm {}
+
+impl EventEmitter<ReminderButtonEvent> for ReminderForm {}
+
+impl Render for ReminderForm {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let date_picker = self.date_picker.clone();
+        let time_select = self.time_select.clone();
+
+        v_flex()
+            .gap_2()
+            .w_full()
+            .child(DatePicker::new(&date_picker).cleanable(true).w_full())
+            .child(
+                h_flex()
+                    .w_full()
+                    .gap_2()
+                    .items_center()
+                    .child(Select::new(&time_select).small().placeholder("09:00").flex_1())
+                    .child(
+                        Button::new("add-reminder").small().ghost().icon(IconName::Plus).on_click(
+                            {
+                                let view = cx.entity();
+                                move |_event, _window, cx| {
+                                    cx.update_entity(&view, |this, cx| {
+                                        this.on_add_reminder(cx);
+                                    });
+                                }
+                            },
+                        ),
+                    ),
+            )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn time_options_are_non_empty_and_unique() {
+        let options = ReminderForm::time_options();
+        assert!(!options.is_empty());
+        let mut unique = options.clone();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(options.len(), unique.len());
+    }
+}
