@@ -1,4 +1,4 @@
-use std::sync::Arc;
+﻿use std::sync::Arc;
 
 use gpui::{
     App, Context, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
@@ -79,7 +79,8 @@ impl RenderOnce for ItemListItem {
         let item_labels: Vec<_> = cx
             .global::<TodoStore>()
             .labels_for_item(&self.item)
-            .into_iter()
+            .iter()
+            .cloned()
             .map(|label| label_chip(label.name.clone(), &label.color).xsmall())
             .collect();
         let recurring = self.item.due_is_recurring();

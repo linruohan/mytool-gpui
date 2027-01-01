@@ -320,8 +320,7 @@ impl Render for ItemRowState {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl gpui::IntoElement {
         self.is_focused = self.focus_handle.is_focused(window);
 
-        let text_color =
-            if self.is_open { cx.theme().accent_foreground } else { cx.theme().foreground };
+        let text_color = cx.theme().foreground;
 
         let item = self.item.clone();
         let is_open = self.is_open;
@@ -332,27 +331,28 @@ impl Render for ItemRowState {
         let colors = SemanticColors::from_theme(cx);
         let hover_bg = colors.hover_overlay;
         let priority = item.priority.unwrap_or(4);
-        let priority_color = gpui::rgb(ItemPriority::from_i32(priority).get_color());
+        let priority_color: gpui::Hsla =
+            gpui::rgb(ItemPriority::from_i32(priority).get_color()).into();
         let completed_opacity = if item.checked { 0.65 } else { 1.0 };
-        let left_border_width = match priority {
-            1 => px(4.0),
-            2 => px(3.0),
-            3 => px(2.0),
-            _ => px(0.0),
+        let stripe_color = if (1..=3).contains(&priority) {
+            priority_color
+        } else {
+            cx.theme().border.opacity(0.0)
         };
-        let row_bg = colors.priority_background_tint(priority, cx.theme().background);
+        let row_bg = cx.theme().background;
         let item_info_entity = self.item_info.clone();
-        let card_bg = cx.theme().background;
+        let card_bg = cx.theme().popover;
         let card_border = cx.theme().border;
+        let radius = cx.theme().radius;
 
         div()
             .id(item_id.clone())
             .key_context(CONTEXT)
             .track_focus(&self.focus_handle)
-            .border_l(left_border_width)
-            .border_color(priority_color)
+            .border_l(px(3.0))
+            .border_color(stripe_color)
             .when(is_open, |this| {
-                this.rounded(px(8.0))
+                this.rounded(radius)
                     .p(px(8.0))
                     .my(px(4.0))
                     .bg(card_bg)
@@ -360,14 +360,14 @@ impl Render for ItemRowState {
                     .border_color(card_border)
             })
             .when(!is_open, |this| {
-                this.rounded(px(6.0))
+                this.rounded(radius)
                     .px(px(4.0))
                     .py(px(2.0))
                     .bg(row_bg)
                     .opacity(completed_opacity)
                     .hover(move |style: StyleRefinement| style.bg(hover_bg).cursor_pointer())
             })
-            .when(is_focused && !is_open, |this| this.shadow_sm())
+            .when(is_focused && !is_open, |this| this.bg(hover_bg).border_color(cx.theme().accent))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_key_down(cx.listener(|this, event, window, cx| {
                 if this.handle_key_event(event, window, cx) {

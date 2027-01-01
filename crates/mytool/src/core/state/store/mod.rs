@@ -1,4 +1,4 @@
-//! 统一的任务状态管理
+﻿//! 统一的任务状态管理
 //!
 //! 这个模块提供了一个统一的 TodoStore，用于替代之前分散的多个状态结构。
 //! 通过在内存中进行过滤，避免了多次数据库查询，提高了性能。
@@ -289,60 +289,6 @@ pub(crate) fn reorder_drop_among_projects(
     )
 }
 
-// ==================== 索引操作 Trait ====================
-
-/// 索引操作统一接口
-///
-/// 提供统一的索引更新方法，消除重复代码
-trait IndexOperation {
-    /// 更新项目索引
-    ///
-    /// # 参数
-    /// - `item`: 要操作的任务
-    /// - `add`: true 表示添加，false 表示移除
-    fn update_project_index(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 更新分区索引
-    fn update_section_index(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 更新完成状态索引
-    fn update_checked_set(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 更新置顶状态索引
-    fn update_pinned_set(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 🚀 6.8优化：更新标签索引
-    fn update_label_index(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 更新 id → item 映射
-    fn update_id_map(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 更新 parent_id → 子任务
-    fn update_children_index(&mut self, item: &Arc<ItemModel>, add: bool);
-
-    /// 添加任务到所有索引
-    fn add_to_all_indexes(&mut self, item: &Arc<ItemModel>) {
-        self.update_id_map(item, true);
-        self.update_project_index(item, true);
-        self.update_section_index(item, true);
-        self.update_checked_set(item, true);
-        self.update_pinned_set(item, true);
-        self.update_label_index(item, true);
-        self.update_children_index(item, true);
-    }
-
-    /// 从所有索引移除任务
-    fn remove_from_all_indexes(&mut self, item: &Arc<ItemModel>) {
-        self.update_project_index(item, false);
-        self.update_section_index(item, false);
-        self.update_checked_set(item, false);
-        self.update_pinned_set(item, false);
-        self.update_label_index(item, false);
-        self.update_children_index(item, false);
-        self.update_id_map(item, false);
-    }
-}
-
 /// 统一的任务存储
 ///
 /// 这是应用中所有数据的唯一数据源，各视图通过过滤方法获取所需数据。
@@ -372,6 +318,8 @@ pub struct TodoStore {
     label_index: HashMap<String, Vec<String>>,
     /// id → item 映射，供索引反查 O(1) 取 Arc
     id_map: HashMap<String, Arc<ItemModel>>,
+    /// 任务 id → 已解析标签（渲染热路径直接取 slice，避免每帧 split/HashMap 查找）
+    labels_by_item: HashMap<String, Vec<Arc<LabelModel>>>,
     /// id → all_items 下标。单条更新不再线性查找。
     item_pos: HashMap<String, usize>,
     /// parent_id → 子任务。列表行判断是否有子任务时不再扫全表。
@@ -432,6 +380,8 @@ struct IndexStats {
     avg_incremental_update_us: u128,
 }
 
+use self::index::IndexOperation;
+
 impl Global for TodoStore {}
 
 impl TodoStore {
@@ -449,6 +399,7 @@ impl TodoStore {
             pinned_set: HashSet::new(),
             label_index: HashMap::new(),
             id_map: HashMap::new(),
+            labels_by_item: HashMap::new(),
             item_pos: HashMap::new(),
             children_index: HashMap::new(),
             project_by_id: HashMap::new(),
@@ -514,6 +465,7 @@ impl TodoStore {
         self.change_mask.labels_changed = true;
         self.labels_ordered = self.labels.clone();
         sort_labels_for_ui(&mut self.labels_ordered);
+        self.rebuild_item_labels_cache();
     }
 
     fn rebuild_project_derived(&mut self) {
@@ -677,6 +629,7 @@ impl TodoStore {
         self.pinned_set.clear();
         self.label_index.clear();
         self.id_map.clear();
+        self.labels_by_item.clear();
         self.item_pos.clear();
         self.children_index.clear();
         self.unchecked_by_project.clear();
@@ -749,56 +702,6 @@ impl TodoStore {
                 && (item.project_id.is_none() || item.project_id.as_deref() == Some(""))
                 && !item.is_due_on_or_before(today)
         })
-    }
-
-    /// 按标题 / 描述 / 标签名 / 项目名搜索；`p1`–`p4` 按优先级过滤。
-    pub fn search_items(&self, query: &str) -> Vec<Arc<ItemModel>> {
-        let q = query.trim().to_lowercase();
-        if q.is_empty() {
-            return Vec::new();
-        }
-        let priority_filter = match q.as_str() {
-            "p1" | "高" | "高优先级" => Some(1),
-            "p2" | "中" | "中优先级" => Some(2),
-            "p3" | "低" | "低优先级" => Some(3),
-            "p4" | "无" | "无优先级" => Some(4),
-            _ => None,
-        };
-        self.all_items
-            .iter()
-            .filter(|item| !item.is_deleted)
-            .filter(|item| {
-                if let Some(priority) = priority_filter {
-                    return item.priority.unwrap_or(4) == priority;
-                }
-                if contains_ignore_case(&item.content, &q) {
-                    return true;
-                }
-                if item
-                    .description
-                    .as_deref()
-                    .is_some_and(|description| contains_ignore_case(description, &q))
-                {
-                    return true;
-                }
-                if item.labels.as_deref().unwrap_or("").split(';').any(|id| {
-                    let id = id.trim();
-                    !id.is_empty()
-                        && self
-                            .label_by_id
-                            .get(id)
-                            .is_some_and(|label| contains_ignore_case(&label.name, &q))
-                }) {
-                    return true;
-                }
-                item.project_id
-                    .as_deref()
-                    .and_then(|id| self.project_by_id.get(id))
-                    .is_some_and(|project| contains_ignore_case(&project.name, &q))
-            })
-            .take(40)
-            .cloned()
-            .collect()
     }
 
     fn cached_query(
@@ -1325,259 +1228,45 @@ impl TodoStore {
     }
 
     /// 任务上挂的标签（按 labels 字段顺序，跳过已删标签）。
-    pub fn labels_for_item(&self, item: &ItemModel) -> Vec<Arc<LabelModel>> {
-        item.labels
+    /// 走增量维护的缓存，渲染热路径零分配。
+    pub fn labels_for_item(&self, item: &ItemModel) -> std::borrow::Cow<'_, [Arc<LabelModel>]> {
+        if let Some(labels) = self.labels_by_item.get(&item.id) {
+            return std::borrow::Cow::Borrowed(labels.as_slice());
+        }
+        let labels = item
+            .labels
             .as_deref()
             .unwrap_or("")
             .split(';')
             .filter(|id| !id.is_empty())
-            .filter_map(|id| self.get_label(id))
-            .collect()
+            .filter_map(|id| self.label_by_id.get(id).cloned())
+            .collect::<Vec<_>>();
+        std::borrow::Cow::Owned(labels)
     }
 
-    // ==================== 索引管理辅助方法 ====================
-
-    /// 将任务添加到索引（使用统一的 trait 方法）
-    fn add_item_to_index(&mut self, item: &Arc<ItemModel>) {
-        self.add_to_all_indexes(item);
-        self.adjust_unchecked_project(item, true);
-        self.apply_board_membership(item, true);
-    }
-
-    fn remove_item_from_index(&mut self, item: &Arc<ItemModel>) {
-        self.apply_board_membership(item, false);
-        self.adjust_unchecked_project(item, false);
-        self.remove_from_all_indexes(item);
-    }
-
-    /// 更新任务索引（处理状态变化）
-    ///
-    /// 🚀 性能优化：只更新变化的索引，而不是全部移除再添加
-    fn update_item_index(&mut self, old_item: &Arc<ItemModel>, new_item: &Arc<ItemModel>) {
-        #[cfg(debug_assertions)]
-        let start = std::time::Instant::now();
-
-        // 🚀 优化 1: 检查项目 ID 是否变化
-        if old_item.project_id != new_item.project_id {
-            self.update_project_index(old_item, false);
-            self.update_project_index(new_item, true);
-        } else if let Some(project_id) = &new_item.project_id
-            && !project_id.is_empty()
-            && let Some(items) = self.project_index.get_mut(project_id)
-            && let Some(pos) = items.iter().position(|i| i.id == new_item.id)
-        {
-            items[pos] = new_item.clone();
-        }
-
-        // 🚀 优化 2: 检查分区 ID 是否变化
-        if old_item.section_id != new_item.section_id {
-            self.update_section_index(old_item, false);
-            self.update_section_index(new_item, true);
-        } else if let Some(section_id) = &new_item.section_id
-            && !section_id.is_empty()
-            && let Some(items) = self.section_index.get_mut(section_id)
-            && let Some(pos) = items.iter().position(|i| i.id == new_item.id)
-        {
-            items[pos] = new_item.clone();
-        }
-
-        // 始终刷新 id_map 中的 Arc
-        self.update_id_map(new_item, true);
-
-        // 🚀 优化 3: 检查完成状态是否变化
-        if old_item.checked != new_item.checked {
-            self.update_checked_set(new_item, true);
-        }
-
-        // 🚀 优化 4: 检查置顶状态是否变化
-        if old_item.pinned != new_item.pinned {
-            self.update_pinned_set(new_item, true);
-        }
-
-        // 🚀 6.8优化 5: 检查标签是否变化
-        if old_item.labels != new_item.labels {
-            self.update_label_index(old_item, false);
-            self.update_label_index(new_item, true);
-        }
-
-        if old_item.project_id != new_item.project_id || old_item.checked != new_item.checked {
-            self.adjust_unchecked_project(old_item, false);
-            self.adjust_unchecked_project(new_item, true);
-        }
-
-        if old_item.parent_id != new_item.parent_id {
-            self.update_children_index(old_item, false);
-            self.update_children_index(new_item, true);
-        } else if let Some(parent_id) = item_parent_key(new_item)
-            && let Some(items) = self.children_index.get_mut(parent_id)
-            && let Some(pos) = items.iter().position(|i| i.id == new_item.id)
-        {
-            items[pos] = new_item.clone();
-        }
-
-        self.apply_board_membership(old_item, false);
-        self.apply_board_membership(new_item, true);
-
-        #[cfg(debug_assertions)]
-        {
-            let duration = start.elapsed();
-            self.index_stats.incremental_update_count += 1;
-
-            let count = self.index_stats.incremental_update_count as u128;
-            let old_avg = self.index_stats.avg_incremental_update_us;
-            let new_duration_us = duration.as_micros();
-            self.index_stats.avg_incremental_update_us =
-                (old_avg * (count - 1) + new_duration_us) / count;
-
-            if duration.as_micros() > 1000 {
-                tracing::warn!(
-                    "Slow incremental index update: {:?} (update #{})",
-                    duration,
-                    self.index_stats.incremental_update_count
-                );
-            }
-        }
-    }
-}
-
-// ==================== IndexOperation Trait 实现 ====================
-
-impl IndexOperation for TodoStore {
-    /// 更新项目索引
-    fn update_project_index(&mut self, item: &Arc<ItemModel>, add: bool) {
-        if let Some(project_id) = &item.project_id
-            && !project_id.is_empty()
-        {
-            if add {
-                self.project_index.entry(project_id.clone()).or_default().push(item.clone());
-            } else if let Some(items) = self.project_index.get_mut(project_id) {
-                items.retain(|i| i.id != item.id);
-                if items.is_empty() {
-                    self.project_index.remove(project_id);
-                }
-            }
-        }
-    }
-
-    /// 更新分区索引
-    fn update_section_index(&mut self, item: &Arc<ItemModel>, add: bool) {
-        if let Some(section_id) = &item.section_id
-            && !section_id.is_empty()
-        {
-            if add {
-                self.section_index.entry(section_id.clone()).or_default().push(item.clone());
-            } else if let Some(items) = self.section_index.get_mut(section_id) {
-                items.retain(|i| i.id != item.id);
-                if items.is_empty() {
-                    self.section_index.remove(section_id);
-                }
-            }
-        }
-    }
-
-    /// 更新完成状态索引
-    fn update_checked_set(&mut self, item: &Arc<ItemModel>, add: bool) {
-        if add && item.checked {
-            self.checked_set.insert(item.id.clone());
+    pub(super) fn update_item_labels_cache(&mut self, item: &Arc<ItemModel>) {
+        let labels: Vec<Arc<LabelModel>> = item
+            .labels
+            .as_deref()
+            .unwrap_or("")
+            .split(';')
+            .filter(|id| !id.is_empty())
+            .filter_map(|id| self.label_by_id.get(id).cloned())
+            .collect();
+        if labels.is_empty() {
+            self.labels_by_item.remove(&item.id);
         } else {
-            self.checked_set.remove(&item.id);
+            self.labels_by_item.insert(item.id.clone(), labels);
         }
     }
 
-    /// 更新置顶状态索引
-    fn update_pinned_set(&mut self, item: &Arc<ItemModel>, add: bool) {
-        if add && item.pinned {
-            self.pinned_set.insert(item.id.clone());
-        } else {
-            self.pinned_set.remove(&item.id);
+    pub(super) fn rebuild_item_labels_cache(&mut self) {
+        self.labels_by_item.clear();
+        for i in 0..self.all_items.len() {
+            let item = self.all_items[i].clone();
+            self.update_item_labels_cache(&item);
         }
     }
-
-    /// 🚀 6.8优化：更新标签索引
-    ///
-    /// 解析 item.labels（分号分隔的标签 ID 列表），
-    /// 维护 label_id -> item_ids 的反查索引。
-    fn update_label_index(&mut self, item: &Arc<ItemModel>, add: bool) {
-        let Some(raw) = item.labels.as_deref() else {
-            return;
-        };
-        if raw.is_empty() {
-            return;
-        }
-
-        if add {
-            // 添加：将 item.id 加入各标签对应的列表
-            for label_id in raw.split(';') {
-                let label_id = label_id.trim();
-                if label_id.is_empty() {
-                    continue;
-                }
-                let entry = self.label_index.entry(label_id.to_string()).or_default();
-                if !entry.iter().any(|id| id == &item.id) {
-                    entry.push(item.id.clone());
-                }
-            }
-        } else {
-            // 移除：从各标签对应的列表中移除 item.id
-            for label_id in raw.split(';') {
-                let label_id = label_id.trim();
-                if label_id.is_empty() {
-                    continue;
-                }
-                if let Some(items) = self.label_index.get_mut(label_id) {
-                    items.retain(|id| id != &item.id);
-                    if items.is_empty() {
-                        self.label_index.remove(label_id);
-                    }
-                }
-            }
-        }
-    }
-
-    fn update_id_map(&mut self, item: &Arc<ItemModel>, add: bool) {
-        if add {
-            self.id_map.insert(item.id.clone(), item.clone());
-        } else {
-            self.id_map.remove(&item.id);
-        }
-    }
-
-    fn update_children_index(&mut self, item: &Arc<ItemModel>, add: bool) {
-        let Some(parent_id) = item_parent_key(item) else {
-            return;
-        };
-        if add {
-            let entry = self.children_index.entry(parent_id.to_string()).or_default();
-            if let Some(pos) = entry.iter().position(|child| child.id == item.id) {
-                entry[pos] = item.clone();
-            } else {
-                entry.push(item.clone());
-            }
-        } else if let Some(items) = self.children_index.get_mut(parent_id) {
-            items.retain(|child| child.id != item.id);
-            if items.is_empty() {
-                self.children_index.remove(parent_id);
-            }
-        }
-    }
-}
-
-fn item_parent_key(item: &ItemModel) -> Option<&str> {
-    item.parent_id.as_deref().filter(|id| !id.is_empty())
-}
-
-/// ASCII 查询按字节比较，避免每个任务都分配一份小写字符串。
-fn contains_ignore_case(haystack: &str, needle_lower: &str) -> bool {
-    if needle_lower.is_empty() {
-        return true;
-    }
-    if needle_lower.is_ascii() && haystack.is_ascii() {
-        let needle = needle_lower.as_bytes();
-        let haystack = haystack.as_bytes();
-        return haystack.len() >= needle.len()
-            && haystack.windows(needle.len()).any(|window| window.eq_ignore_ascii_case(needle));
-    }
-    haystack.to_lowercase().contains(needle_lower)
 }
 
 impl Default for TodoStore {
@@ -1586,576 +1275,8 @@ impl Default for TodoStore {
     }
 }
 
+mod index;
+mod search;
+
 #[cfg(test)]
-mod tests {
-    use todos::DueDate;
-
-    use super::*;
-
-    fn create_test_item(id: &str, checked: bool, pinned: bool, due: Option<&str>) -> ItemModel {
-        let due_json = due.map(|d| {
-            // 创建完整的 DueDate 结构
-            let due_date = DueDate {
-                date: d.to_string(),
-                timezone: "UTC".to_string(),
-                recurrency_weeks: "".to_string(),
-                is_recurring: false,
-                recurrency_type: todos::enums::RecurrencyType::NONE,
-                recurrency_interval: 0,
-                recurrency_count: 0,
-                recurrency_end: "".to_string(),
-                recurrency_supported: false,
-            };
-            serde_json::to_value(due_date).unwrap()
-        });
-
-        ItemModel { id: id.to_string(), checked, pinned, due: due_json, ..Default::default() }
-    }
-
-    fn create_test_item_with_project(
-        id: &str,
-        checked: bool,
-        pinned: bool,
-        due: Option<&str>,
-        project_id: &str,
-    ) -> ItemModel {
-        let mut item = create_test_item(id, checked, pinned, due);
-        item.project_id = Some(project_id.to_string());
-        item
-    }
-
-    #[test]
-    fn test_inbox_items() {
-        let mut store = TodoStore::new();
-
-        let today = todos::utils::now_local_string();
-        let yesterday = todos::utils::format_datetime(
-            todos::utils::now_local()
-                .checked_sub(jiff::Span::new().days(1))
-                .unwrap_or_else(|_| todos::utils::now_local()),
-        );
-        let tomorrow = todos::utils::format_datetime(
-            todos::utils::now_local()
-                .checked_add(jiff::Span::new().days(1))
-                .unwrap_or_else(|_| todos::utils::now_local()),
-        );
-
-        store.set_items(vec![
-            create_test_item("1", false, false, None),
-            create_test_item("2", true, false, None),
-            create_test_item("3", false, false, None),
-            create_test_item("4", false, false, Some(&yesterday)),
-            create_test_item("5", false, false, Some(&today)),
-            create_test_item("6", false, false, Some(&tomorrow)),
-            create_test_item_with_project("7", false, false, None, "proj1"),
-        ]);
-
-        let inbox = store.inbox_items();
-        assert_eq!(inbox.len(), 3);
-
-        let ids: Vec<&str> = inbox.iter().map(|i| i.id.as_str()).collect();
-        assert!(ids.contains(&"1"));
-        assert!(ids.contains(&"3"));
-        assert!(!ids.contains(&"4"));
-        assert!(ids.contains(&"6"));
-        assert!(!ids.contains(&"2"));
-        assert!(!ids.contains(&"5"));
-        assert!(!ids.contains(&"7"));
-    }
-
-    #[test]
-    fn test_pinned_items() {
-        let mut store = TodoStore::new();
-        store.set_items(vec![
-            create_test_item("1", false, true, None),
-            create_test_item("2", false, false, None),
-            create_test_item("3", true, true, None),
-        ]);
-
-        let pinned = store.pinned_items();
-        assert_eq!(pinned.len(), 1);
-        assert_eq!(pinned[0].id, "1");
-    }
-
-    #[test]
-    fn test_items_by_project_uses_index() {
-        let mut store = TodoStore::new();
-        store.set_items(vec![
-            create_test_item_with_project("1", false, false, None, "p1"),
-            create_test_item_with_project("2", false, false, None, "p1"),
-            create_test_item_with_project("3", false, false, None, "p2"),
-            create_test_item("4", false, false, None),
-        ]);
-
-        let p1 = store.items_by_project("p1");
-        assert_eq!(p1.len(), 2);
-        let p2 = store.items_by_project("p2");
-        assert_eq!(p2.len(), 1);
-    }
-
-    #[test]
-    fn test_label_index_rebuild_clears() {
-        let mut store = TodoStore::new();
-        let mut a = create_test_item("1", false, false, None);
-        a.labels = Some("l1".to_string());
-        store.set_items(vec![a.clone(), create_test_item("2", false, false, None)]);
-        assert_eq!(store.items_by_label("l1").len(), 1);
-
-        // 再次 set_items 应清空后重建，不应重复
-        store.set_items(vec![a]);
-        assert_eq!(store.items_by_label("l1").len(), 1);
-    }
-
-    #[test]
-    fn test_today_items_include_overdue_and_leave_after_reschedule() {
-        let mut store = TodoStore::new();
-        let yesterday = todos::utils::format_datetime(
-            todos::utils::now_local()
-                .checked_sub(jiff::Span::new().days(1))
-                .unwrap_or_else(|_| todos::utils::now_local()),
-        );
-        let tomorrow = todos::utils::format_datetime(
-            todos::utils::now_local()
-                .checked_add(jiff::Span::new().days(1))
-                .unwrap_or_else(|_| todos::utils::now_local()),
-        );
-
-        store.set_items(vec![create_test_item("overdue", false, false, Some(&yesterday))]);
-        assert_eq!(store.today_items().len(), 1);
-        assert_eq!(store.today_count(), 1);
-        assert!(store.inbox_items().is_empty());
-        assert_eq!(store.inbox_count(), 0);
-
-        store.update_item(Arc::new(create_test_item("overdue", false, false, Some(&tomorrow))));
-        assert!(store.today_items().is_empty());
-        assert_eq!(store.today_count(), 0);
-        assert_eq!(store.scheduled_items().len(), 1);
-        assert_eq!(store.scheduled_count(), 1);
-    }
-
-    #[test]
-    fn test_incremental_board_indexes_follow_updates() {
-        let mut store = TodoStore::new();
-        let today = todos::utils::now_local_string();
-
-        store.set_items(vec![
-            create_test_item("inbox", false, false, None),
-            create_test_item("today", false, false, Some(&today)),
-        ]);
-        assert_eq!(store.inbox_items().len(), 1);
-        assert_eq!(store.today_items().len(), 1);
-        assert_eq!(store.scheduled_items().len(), 1);
-
-        let mut moved = create_test_item("inbox", false, false, Some(&today));
-        moved.id = "inbox".to_string();
-        store.update_item(Arc::new(moved));
-        assert!(store.inbox_items().is_empty());
-        assert_eq!(store.today_items().len(), 2);
-
-        store.remove_item("today");
-        assert_eq!(store.today_items().len(), 1);
-        assert_eq!(store.completed_items().len(), 0);
-    }
-
-    #[test]
-    fn consecutive_item_updates_bump_version_each_time() {
-        let mut store = TodoStore::new();
-        store.set_items(vec![create_test_item("a", false, false, None)]);
-        let v1 = store.version();
-        store.update_item(Arc::new(create_test_item("a", false, true, None)));
-        let v2 = store.version();
-        store.update_item(Arc::new(create_test_item("a", true, true, None)));
-        let v3 = store.version();
-        assert!(v2 > v1);
-        assert!(v3 > v2);
-        assert!(store.peek_change_mask().items_changed);
-    }
-
-    #[test]
-    fn test_cached_query_shares_arc() {
-        let mut store = TodoStore::new();
-        store.set_items(vec![create_test_item("1", false, false, None)]);
-        let cache = crate::core::state::QueryCache::new();
-        let a = store.inbox_items_cached(&cache);
-        let b = store.inbox_items_cached(&cache);
-        assert!(Arc::ptr_eq(&a, &b));
-        assert_eq!(a.len(), 1);
-
-        store.update_item(Arc::new(create_test_item("1", true, false, None)));
-        let c = store.inbox_items_cached(&cache);
-        assert!(!Arc::ptr_eq(&a, &c));
-        assert!(c.is_empty());
-    }
-
-    #[test]
-    fn test_entity_lookups_stay_indexed() {
-        let mut store = TodoStore::new();
-
-        let mut project = ProjectModel::default();
-        project.id = "p1".to_string();
-        project.name = "Alpha".to_string();
-        store.set_projects(vec![project.clone()]);
-        assert_eq!(store.get_project("p1").unwrap().name, "Alpha");
-
-        project.name = "Beta".to_string();
-        store.update_project(Arc::new(project));
-        assert_eq!(store.get_project("p1").unwrap().name, "Beta");
-        assert_eq!(store.projects.len(), 1);
-
-        store.remove_project("p1");
-        assert!(store.get_project("p1").is_none());
-        assert!(store.projects.is_empty());
-
-        let mut temp = ProjectModel::default();
-        temp.id = "temp_p".to_string();
-        temp.name = "Temp".to_string();
-        store.add_project(Arc::new(temp));
-        let mut real = ProjectModel::default();
-        real.id = "real_p".to_string();
-        real.name = "Temp".to_string();
-        store.replace_project_id("temp_p", Arc::new(real));
-        assert!(store.get_project("temp_p").is_none());
-        assert_eq!(store.get_project("real_p").unwrap().name, "Temp");
-
-        let mut section = SectionModel::default();
-        section.id = "s1".to_string();
-        section.project_id = Some("p2".to_string());
-        store.add_section(Arc::new(section));
-        assert!(store.get_section("s1").is_some());
-        assert_eq!(store.sections_for_project("p2").len(), 1);
-        store.remove_section("s1");
-        assert!(store.get_section("s1").is_none());
-
-        let mut label = LabelModel::default();
-        label.id = "l1".to_string();
-        store.add_label(Arc::new(label));
-        assert!(store.get_label("l1").is_some());
-        store.remove_label("l1");
-        assert!(store.get_label("l1").is_none());
-    }
-
-    #[test]
-    fn remove_label_strips_item_label_ids() {
-        let mut store = TodoStore::new();
-        let mut keep = LabelModel::default();
-        keep.id = "keep".into();
-        let mut gone = LabelModel::default();
-        gone.id = "gone".into();
-        store.set_labels(vec![keep, gone]);
-
-        let mut item = create_test_item("1", false, false, None);
-        item.labels = Some("keep;gone".into());
-        store.add_item(Arc::new(item));
-
-        store.remove_label("gone");
-        assert!(store.get_label("gone").is_none());
-        assert_eq!(store.get_item("1").unwrap().labels.as_deref(), Some("keep"));
-    }
-
-    #[test]
-    fn test_change_mask_list_vs_editor() {
-        let mut items_only = ChangeMask::none();
-        items_only.items_changed = true;
-        assert!(items_only.affects_item_editor());
-        assert!(!items_only.affects_project_list());
-        assert!(!items_only.affects_label_list());
-        assert!(!items_only.affects_section_list());
-
-        let mut labels_only = ChangeMask::none();
-        labels_only.labels_changed = true;
-        assert!(labels_only.affects_label_list());
-        assert!(labels_only.affects_item_editor());
-        assert!(!labels_only.affects_project_list());
-
-        let mut sections_only = ChangeMask::none();
-        sections_only.sections_changed = true;
-        assert!(sections_only.affects_item_filter_boards());
-        assert!(sections_only.affects_project());
-        assert!(!sections_only.affects_project_list());
-    }
-
-    #[test]
-    fn sidebar_nests_child_projects() {
-        let mut store = TodoStore::new();
-        let mut root = ProjectModel::default();
-        root.id = "root".into();
-        root.name = "根".into();
-        let mut child = ProjectModel::default();
-        child.id = "child".into();
-        child.name = "子".into();
-        child.parent_id = Some("root".into());
-        let mut other = ProjectModel::default();
-        other.id = "other".into();
-        other.name = "其他".into();
-        store.set_projects(vec![child, other, root]);
-        let rows = store.projects_for_sidebar();
-        let ids: Vec<(&str, bool)> =
-            rows.iter().map(|(p, nested)| (p.id.as_str(), *nested)).collect();
-        assert_eq!(ids, vec![("other", false), ("root", false), ("child", true)]);
-    }
-
-    fn project(id: &str, parent: Option<&str>, order: i32) -> ProjectModel {
-        let mut model = ProjectModel::default();
-        model.id = id.into();
-        model.parent_id = parent.map(str::to_string);
-        model.child_order = Some(order);
-        model
-    }
-
-    #[test]
-    fn sidebar_sorts_by_child_order() {
-        let mut store = TodoStore::new();
-        store.set_projects(vec![
-            project("root", None, 1),
-            project("other", None, 0),
-            project("c2", Some("root"), 1),
-            project("c1", Some("root"), 0),
-        ]);
-        let rows = store.projects_for_sidebar();
-        let ids: Vec<(&str, bool)> =
-            rows.iter().map(|(p, nested)| (p.id.as_str(), *nested)).collect();
-        assert_eq!(ids, vec![("other", false), ("root", false), ("c1", true), ("c2", true)]);
-    }
-
-    #[test]
-    fn sidebar_hides_archived_and_promotes_orphans() {
-        let mut store = TodoStore::new();
-        let mut root = project("root", None, 0);
-        root.is_archived = true;
-        store.set_projects(vec![
-            root,
-            project("child", Some("root"), 0),
-            project("other", None, 1),
-        ]);
-        let rows = store.projects_for_sidebar();
-        let ids: Vec<(&str, bool)> =
-            rows.iter().map(|(p, nested)| (p.id.as_str(), *nested)).collect();
-        assert_eq!(ids, vec![("child", false), ("other", false)]);
-    }
-
-    #[test]
-    fn sidebar_hides_children_when_parent_is_collapsed() {
-        let mut store = TodoStore::new();
-        let mut root = project("root", None, 0);
-        root.collapsed = true;
-        store.set_projects(vec![root, project("c1", Some("root"), 0), project("other", None, 1)]);
-        let rows = store.projects_for_sidebar();
-        let ids: Vec<(&str, bool)> =
-            rows.iter().map(|(p, nested)| (p.id.as_str(), *nested)).collect();
-        assert_eq!(ids, vec![("root", false), ("other", false)]);
-    }
-
-    #[test]
-    fn drop_projects_inserts_before_target() {
-        let projects = vec![
-            Arc::new(project("a", None, 0)),
-            Arc::new(project("b", None, 1)),
-            Arc::new(project("c", None, 2)),
-        ];
-        let updated = reorder_drop_among_projects(&projects, "a", "c").expect("drop");
-        assert_eq!(updated.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), vec!["b", "a", "c"]);
-        assert_eq!(updated.iter().map(|p| p.child_order).collect::<Vec<_>>(), vec![
-            Some(0),
-            Some(1),
-            Some(2)
-        ]);
-    }
-
-    #[test]
-    fn drop_projects_rejects_different_parent() {
-        let projects =
-            vec![Arc::new(project("a", Some("p1"), 0)), Arc::new(project("b", Some("p2"), 0))];
-        assert!(reorder_drop_among_projects(&projects, "a", "b").is_none());
-    }
-
-    #[test]
-    fn sidebar_favorites_sort_before_others() {
-        let mut store = TodoStore::new();
-        let mut fav = project("fav", None, 2);
-        fav.is_favorite = true;
-        store.set_projects(vec![project("late", None, 0), fav, project("mid", None, 1)]);
-        let rows = store.projects_for_sidebar();
-        let ids: Vec<&str> = rows.iter().map(|(p, _)| p.id.as_str()).collect();
-        assert_eq!(ids, vec!["fav", "late", "mid"]);
-    }
-
-    #[test]
-    fn drop_projects_rejects_different_favorite() {
-        let mut fav = project("fav", None, 0);
-        fav.is_favorite = true;
-        let projects = vec![Arc::new(fav), Arc::new(project("plain", None, 1))];
-        assert!(reorder_drop_among_projects(&projects, "fav", "plain").is_none());
-    }
-
-    #[test]
-    fn labels_for_item_keeps_order_and_skips_missing() {
-        let mut store = TodoStore::new();
-        let mut red = LabelModel::default();
-        red.id = "r".into();
-        red.name = "红".into();
-        let mut blue = LabelModel::default();
-        blue.id = "b".into();
-        blue.name = "蓝".into();
-        store.set_labels(vec![red, blue]);
-        let mut item = create_test_item("1", false, false, None);
-        item.labels = Some("b;gone;r".into());
-        let names: Vec<String> =
-            store.labels_for_item(&item).iter().map(|l| l.name.clone()).collect();
-        assert_eq!(names, vec!["蓝".to_string(), "红".to_string()]);
-    }
-
-    #[test]
-    fn labels_for_picker_favorites_sort_first() {
-        let mut store = TodoStore::new();
-        let mut zebra = LabelModel::default();
-        zebra.id = "z".into();
-        zebra.name = "斑马".into();
-        let mut apple = LabelModel::default();
-        apple.id = "a".into();
-        apple.name = "苹果".into();
-        apple.is_favorite = true;
-        store.set_labels(vec![zebra, apple]);
-        let names: Vec<String> = store.labels_for_picker().iter().map(|l| l.name.clone()).collect();
-        assert_eq!(names, vec!["苹果".to_string(), "斑马".to_string()]);
-    }
-
-    #[test]
-    fn search_items_matches_label_project_and_priority() {
-        let mut store = TodoStore::new();
-        let mut label = LabelModel::default();
-        label.id = "l1".into();
-        label.name = "紧急".into();
-        store.set_labels(vec![label]);
-        let mut project = ProjectModel::default();
-        project.id = "p1".into();
-        project.name = "工作".into();
-        store.set_projects(vec![project]);
-
-        let mut by_title = create_test_item("1", false, false, None);
-        by_title.content = "买菜".into();
-        let mut by_label = create_test_item("2", false, false, None);
-        by_label.content = "别的".into();
-        by_label.labels = Some("l1".into());
-        let mut by_project = create_test_item_with_project("3", false, false, None, "p1");
-        by_project.content = "周报".into();
-        let mut high = create_test_item("4", false, false, None);
-        high.content = "高优".into();
-        high.priority = Some(1);
-        store.set_items(vec![by_title, by_label, by_project, high]);
-
-        let titles =
-            |q: &str| store.search_items(q).into_iter().map(|i| i.id.clone()).collect::<Vec<_>>();
-        assert_eq!(titles("买"), vec!["1"]);
-        assert_eq!(titles("紧急"), vec!["2"]);
-        assert_eq!(titles("工作"), vec!["3"]);
-        assert_eq!(titles("p1"), vec!["4"]);
-    }
-
-    #[test]
-    fn test_temp_id_mapping_roundtrip() {
-        let mut store = TodoStore::new();
-        let mut temp = create_test_item("temp_abc", false, false, None);
-        temp.id = "temp_abc".to_string();
-        store.add_item(Arc::new(temp));
-
-        let mut real = create_test_item("real_abc", false, false, None);
-        real.id = "real_abc".to_string();
-        store.replace_item_id("temp_abc", Arc::new(real));
-
-        assert_eq!(store.get_real_id("temp_abc").map(String::as_str), Some("real_abc"));
-        assert_eq!(store.temp_id_for("real_abc").map(String::as_str), Some("temp_abc"));
-        assert!(store.get_item("temp_abc").is_none());
-        assert!(store.get_item("real_abc").is_some());
-    }
-
-    #[test]
-    fn children_index_tracks_parent_moves_and_removal() {
-        let mut store = TodoStore::new();
-        let mut child = create_test_item("child", false, false, None);
-        child.parent_id = Some("parent".into());
-        child.child_order = Some(1);
-        let mut later = create_test_item("later", false, false, None);
-        later.parent_id = Some("parent".into());
-        later.child_order = Some(0);
-        store.set_items(vec![child, later, create_test_item("parent", false, false, None)]);
-
-        assert!(store.has_child_items("parent"));
-        assert!(!store.has_child_items("child"));
-        assert_eq!(
-            store.child_items("parent").iter().map(|item| item.id.as_str()).collect::<Vec<_>>(),
-            vec!["later", "child"]
-        );
-
-        let mut moved = (*store.get_item("child").unwrap()).clone();
-        moved.parent_id = None;
-        store.update_item(Arc::new(moved));
-        assert!(store.has_child_items("parent"));
-        assert_eq!(store.child_items("parent").len(), 1);
-
-        store.remove_item("later");
-        assert!(!store.has_child_items("parent"));
-    }
-
-    #[test]
-    fn item_position_survives_update_and_removal() {
-        let mut store = TodoStore::new();
-        store.set_items(vec![
-            create_test_item("a", false, false, None),
-            create_test_item("b", false, false, None),
-            create_test_item("c", false, false, None),
-        ]);
-        let mut updated = (*store.get_item("b").unwrap()).clone();
-        updated.content = "updated".into();
-        store.update_item(Arc::new(updated));
-        assert_eq!(store.get_item("b").unwrap().content, "updated");
-        assert_eq!(store.all_items.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), vec![
-            "a", "b", "c"
-        ]);
-
-        store.remove_item("a");
-        let mut moved = (*store.get_item("c").unwrap()).clone();
-        moved.content = "moved".into();
-        store.update_item(Arc::new(moved));
-        assert_eq!(store.all_items.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), vec![
-            "b", "c"
-        ]);
-        assert_eq!(store.get_item("c").unwrap().content, "moved");
-    }
-
-    #[test]
-    fn derived_project_caches_follow_updates() {
-        let mut store = TodoStore::new();
-        let mut parent = ProjectModel::default();
-        parent.id = "parent".into();
-        parent.name = "父".into();
-        let mut child = ProjectModel::default();
-        child.id = "child".into();
-        child.name = "子".into();
-        child.parent_id = Some("parent".into());
-        store.set_projects(vec![parent, child]);
-        assert!(store.has_child_projects("parent"));
-        assert!(!store.has_child_projects("child"));
-
-        let open = create_test_item_with_project("open", false, false, None, "parent");
-        let done = create_test_item_with_project("done", true, false, None, "parent");
-        store.set_items(vec![open, done]);
-        assert_eq!(store.unchecked_project_count("parent"), 1);
-
-        let mut finished = (*store.get_item("open").unwrap()).clone();
-        finished.checked = true;
-        store.update_item(Arc::new(finished));
-        assert_eq!(store.unchecked_project_count("parent"), 0);
-    }
-
-    #[test]
-    fn board_counts_match_filtered_lists() {
-        let mut store = TodoStore::new();
-        let mut pinned = create_test_item("pin", false, true, None);
-        pinned.checked = false;
-        let done = create_test_item("done", true, true, None);
-        store.set_items(vec![pinned, done, create_test_item("open", false, false, None)]);
-        assert_eq!(store.pinned_count(), store.pinned_items().len());
-        assert_eq!(store.completed_count(), store.completed_items().len());
-        assert_eq!(store.inbox_count(), store.inbox_items().len());
-    }
-}
+mod tests;

@@ -17,7 +17,7 @@ use rust_i18n::t;
 
 use crate::{
     AppState, SelectFont, SelectRadius, SelectScrollbarMode, ToggleFpsMonitor,
-    ToggleListActiveHighlight, app_menus,
+    ToggleListActiveHighlight, app_menus, themes::persist_state,
 };
 
 pub struct AppTitleBar {
@@ -75,11 +75,6 @@ impl Render for AppTitleBar {
                     .child((self.child.clone())(window, cx))
                     .child(self.font_size_selector.clone())
                     .child(
-                        Button::new("github").icon(IconName::Github).small().ghost().on_click(
-                            |_, _, cx| cx.open_url("https://github.com/linruohan/gpui-kit"),
-                        ),
-                    )
-                    .child(
                         div().relative().child(
                             Badge::new().count(notifications_count).max(99).child(
                                 Button::new("bell")
@@ -120,6 +115,7 @@ impl FontSizeSelector {
         cx: &mut Context<Self>,
     ) {
         Theme::global_mut(cx).font_size = px(font_size.0 as f32);
+        persist_state(cx);
         window.refresh();
     }
 
@@ -132,6 +128,7 @@ impl FontSizeSelector {
         Theme::global_mut(cx).radius = px(radius.0 as f32);
         Theme::global_mut(cx).radius_lg =
             if cx.theme().radius > px(0.) { cx.theme().radius + px(2.) } else { px(0.) };
+        persist_state(cx);
         window.refresh();
     }
 
@@ -142,6 +139,7 @@ impl FontSizeSelector {
         cx: &mut Context<Self>,
     ) {
         Theme::set_scrollbar_mode(show.0, cx);
+        persist_state(cx);
         window.refresh();
     }
 
@@ -153,6 +151,7 @@ impl FontSizeSelector {
     ) {
         let theme = Theme::global_mut(cx);
         theme.list.active_highlight = !theme.list.active_highlight;
+        persist_state(cx);
         window.refresh();
     }
 
@@ -164,6 +163,7 @@ impl FontSizeSelector {
     ) {
         let state = AppState::global_mut(cx);
         state.show_fps_monitor = !state.show_fps_monitor;
+        persist_state(cx);
         window.refresh();
     }
 }
@@ -193,49 +193,57 @@ impl Render for FontSizeSelector {
                         this.scrollable(true)
                             .check_side(Side::Right)
                             .max_h(px(480.))
-                            .label("Font Size")
-                            .menu_with_check("Large", font_size == 18, Box::new(SelectFont(18)))
+                            .label(t!("todo.settings.font_size").to_string())
                             .menu_with_check(
-                                "Medium (default)",
+                                t!("todo.settings.font_large").to_string(),
+                                font_size == 18,
+                                Box::new(SelectFont(18)),
+                            )
+                            .menu_with_check(
+                                t!("todo.settings.font_medium").to_string(),
                                 font_size == 16,
                                 Box::new(SelectFont(16)),
                             )
-                            .menu_with_check("Small", font_size == 14, Box::new(SelectFont(14)))
+                            .menu_with_check(
+                                t!("todo.settings.font_small").to_string(),
+                                font_size == 14,
+                                Box::new(SelectFont(14)),
+                            )
                             .separator()
-                            .label("Border Radius")
+                            .label(t!("todo.settings.border_radius").to_string())
                             .menu_with_check("8px", radius == 8, Box::new(SelectRadius(8)))
                             .menu_with_check(
-                                "6px (default)",
+                                t!("todo.settings.radius_default").to_string(),
                                 radius == 6,
                                 Box::new(SelectRadius(6)),
                             )
                             .menu_with_check("4px", radius == 4, Box::new(SelectRadius(4)))
                             .menu_with_check("0px", radius == 0, Box::new(SelectRadius(0)))
                             .separator()
-                            .label("Scrollbar")
+                            .label(t!("todo.settings.scrollbar").to_string())
                             .menu_with_check(
-                                "Scrolling to show",
+                                t!("todo.settings.scroll_scrolling").to_string(),
                                 scroll_show == ScrollbarMode::Scrolling,
                                 Box::new(SelectScrollbarMode(ScrollbarMode::Scrolling)),
                             )
                             .menu_with_check(
-                                "Hover to show",
+                                t!("todo.settings.scroll_hover").to_string(),
                                 scroll_show == ScrollbarMode::Hover,
                                 Box::new(SelectScrollbarMode(ScrollbarMode::Hover)),
                             )
                             .menu_with_check(
-                                "Always show",
+                                t!("todo.settings.scroll_always").to_string(),
                                 scroll_show == ScrollbarMode::Always,
                                 Box::new(SelectScrollbarMode(ScrollbarMode::Always)),
                             )
                             .separator()
                             .menu_with_check(
-                                "List Active Highlight",
+                                t!("todo.settings.list_active_highlight").to_string(),
                                 cx.theme().list.active_highlight,
                                 Box::new(ToggleListActiveHighlight),
                             )
                             .menu_with_check(
-                                "FPS Monitor",
+                                t!("todo.settings.fps_monitor").to_string(),
                                 show_fps_monitor,
                                 Box::new(ToggleFpsMonitor),
                             )

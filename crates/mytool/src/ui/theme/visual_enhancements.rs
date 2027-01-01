@@ -3,7 +3,7 @@
 //! This module provides visual enhancements for the MyTool application, including:
 //! - Semantic colors for priorities, statuses, and interactions
 //! - Visual hierarchy utilities (shadows, borders, spacing)
-//! - Animation and transition helpers
+//! - Animation and transition helpers are defined in `animations` and re-exported here
 //! - Responsive layout utilities
 //!
 //! ## Usage
@@ -19,8 +19,10 @@
 //! div().apply_card_style(cx).apply_hover_effect().child(content)
 //! ```
 
-use gpui::{App, Hsla, Pixels, StyleRefinement, hsla, px};
+use gpui::{App, Hsla, Pixels, hsla, px};
 use gpui_component::theme::ActiveTheme;
+
+pub use super::animations::Animations;
 
 /// Semantic colors for different UI elements
 ///
@@ -114,13 +116,9 @@ impl SemanticColors {
             } else {
                 hsla(0.0, 0.0, 0.0, 0.03) // Black 3%
             },
-            active_overlay: if is_dark {
-                hsla(210.0, 0.8, 0.5, 0.15) // Blue 15%
-            } else {
-                hsla(210.0, 0.8, 0.5, 0.1) // Blue 10%
-            },
-            focus_ring: hsla(210.0, 0.8, 0.5, 0.5), // Blue 50%
-            drag_overlay: hsla(210.0, 0.8, 0.5, 0.2), // Blue 20%
+            active_overlay: theme.accent.opacity(if is_dark { 0.18 } else { 0.12 }),
+            focus_ring: theme.accent.opacity(0.5),
+            drag_overlay: theme.accent.opacity(0.2),
 
             // Feedback colors (from theme)
             success: theme.success,
@@ -175,22 +173,6 @@ impl SemanticColors {
 pub struct VisualHierarchy;
 
 impl VisualHierarchy {
-    /// Shadow levels for depth perception
-    pub fn shadow_sm() -> StyleRefinement {
-        StyleRefinement::default()
-        // Small shadow: 0 1px 2px rgba(0,0,0,0.05)
-    }
-
-    pub fn shadow_md() -> StyleRefinement {
-        StyleRefinement::default()
-        // Medium shadow: 0 4px 6px rgba(0,0,0,0.1)
-    }
-
-    pub fn shadow_lg() -> StyleRefinement {
-        StyleRefinement::default()
-        // Large shadow: 0 10px 15px rgba(0,0,0,0.1)
-    }
-
     /// Border radius values for consistency (紧凑版)
     pub fn radius_sm() -> Pixels {
         px(3.0)
@@ -208,34 +190,9 @@ impl VisualHierarchy {
         px(8.0)
     }
 
-    /// Spacing scale (3px base, 更紧凑)
+    /// Spacing scale (4px 栅格，保持统一的 4/8/12/16 节奏)
     pub fn spacing(multiplier: f32) -> Pixels {
-        px(3.0 * multiplier)
-    }
-}
-
-/// Animation and transition utilities
-///
-/// Provides consistent animation durations and easing functions
-pub struct Animations;
-
-impl Animations {
-    /// Animation durations in milliseconds
-    pub const DURATION_FAST: u64 = 150;
-    pub const DURATION_NORMAL: u64 = 200;
-    pub const DURATION_SLOW: u64 = 300;
-
-    /// Easing functions (for future use with GPUI animations)
-    pub fn ease_in_out() -> &'static str {
-        "cubic-bezier(0.4, 0.0, 0.2, 1.0)"
-    }
-
-    pub fn ease_out() -> &'static str {
-        "cubic-bezier(0.0, 0.0, 0.2, 1.0)"
-    }
-
-    pub fn ease_in() -> &'static str {
-        "cubic-bezier(0.4, 0.0, 1.0, 1.0)"
+        px(4.0 * multiplier)
     }
 }
 
@@ -307,8 +264,8 @@ mod tests {
 
     #[test]
     fn test_spacing_scale() {
-        assert_eq!(VisualHierarchy::spacing(1.0), px(3.0));
-        assert_eq!(VisualHierarchy::spacing(2.0), px(6.0));
-        assert_eq!(VisualHierarchy::spacing(4.0), px(12.0));
+        assert_eq!(VisualHierarchy::spacing(1.0), px(4.0));
+        assert_eq!(VisualHierarchy::spacing(2.0), px(8.0));
+        assert_eq!(VisualHierarchy::spacing(4.0), px(16.0));
     }
 }

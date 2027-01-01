@@ -1,7 +1,8 @@
-use std::{path::Path, time::Duration};
+﻿use std::{path::Path, time::Duration};
 
 use sea_orm::{
     ConnectOptions, ConnectionTrait, Database, DatabaseConnection, DbBackend, DbErr, Statement,
+    sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqliteSynchronous},
 };
 
 pub async fn init_db() -> Result<DatabaseConnection, DbErr> {
@@ -26,16 +27,25 @@ async fn init_sqlite_db(db_config: &gconfig::DatabaseConfig) -> Result<DatabaseC
 
     let mut options = ConnectOptions::new(base_url);
 
-    // SQLite 连接池：读取配置并限制在 [2, 8] 范围内（WAL 模式下适度并发即可）
-    let max_connections = db_config.pool_size().clamp(2, 8);
+    // SQLite 连接池：桌面端单机并发有限，限制在 [1, 4] 范围内，降低常驻连接内存
+    let max_connections = db_config.pool_size().clamp(1, 4);
     options
-        .min_connections(2)
+        .min_connections(1)
         .max_connections(max_connections)
         .connect_timeout(Duration::from_secs(3))
         .acquire_timeout(Duration::from_secs(10))
-        .idle_timeout(Duration::from_secs(600))
+        .idle_timeout(Duration::from_secs(300))
         .max_lifetime(Duration::from_secs(3600))
-        .sqlx_logging(false);
+        .sqlx_logging(false)
+        // 每个新连接都应用一致的 PRAGMA；cache_size 单位是 KiB，-8000 = 8MB/连接
+        .map_sqlx_sqlite_opts(|opts: SqliteConnectOptions| {
+            opts.journal_mode(SqliteJournalMode::Wal)
+                .synchronous(SqliteSynchronous::Normal)
+                .foreign_keys(true)
+                .busy_timeout(Duration::from_millis(60_000))
+                .pragma("cache_size", "-8000")
+                .pragma("wal_autocheckpoint", "1000")
+        });
 
     let db = Database::connect(options).await?;
 
@@ -45,7 +55,7 @@ async fn init_sqlite_db(db_config: &gconfig::DatabaseConfig) -> Result<DatabaseC
         "PRAGMA journal_mode = WAL;",
         "PRAGMA busy_timeout = 60000;",      // 60 秒等待锁
         "PRAGMA synchronous = NORMAL;",      // 平衡性能和安全性
-        "PRAGMA cache_size = -20000;",       // 20MB 缓存
+        "PRAGMA cache_size = -8000;",        // 8MB/连接
         "PRAGMA foreign_keys = ON;",         // 启用外键约束
         "PRAGMA wal_autocheckpoint = 1000;", // WAL 自动检查点
     ];
@@ -77,7 +87,7 @@ async fn init_sqlite_db(db_config: &gconfig::DatabaseConfig) -> Result<DatabaseC
 
     db.ping().await?;
     tracing::info!(
-        "SQLite database connection successful with WAL mode: {} (pool: max={}, min=2, \
+        "SQLite database connection successful with WAL mode: {} (pool: max={}, min=1, \
          acquire_timeout=10s)",
         db_path,
         max_connections

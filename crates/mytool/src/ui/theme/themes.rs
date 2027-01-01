@@ -1,4 +1,4 @@
-use gpui::{Action, App, SharedString};
+﻿use gpui::{Action, App, SharedString};
 #[cfg(not(target_family = "wasm"))]
 use gpui_component::ActiveTheme;
 use gpui_component::{Theme, ThemeConfig, ThemeMode, ThemeRegistry, scroll::ScrollbarMode};
@@ -8,8 +8,6 @@ use crate::AppState;
 #[cfg(target_family = "wasm")]
 use crate::embedded_themes;
 
-const STATE_FILE: &str = "target/state.json";
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct State {
     theme: SharedString,
@@ -17,6 +15,26 @@ struct State {
     scrollbar_mode: Option<ScrollbarMode>,
     #[serde(default)]
     show_fps_monitor: Option<bool>,
+    #[serde(default)]
+    font_size: Option<f32>,
+    #[serde(default)]
+    radius: Option<f32>,
+    #[serde(default)]
+    list_active_highlight: Option<bool>,
+}
+
+fn state_file_path() -> std::path::PathBuf {
+    if let Ok(dir) = std::env::var("MYTOOL_STATE_DIR") {
+        return std::path::PathBuf::from(dir).join("state.json");
+    }
+    #[cfg(target_os = "windows")]
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        return std::path::PathBuf::from(appdata).join("mytool").join("state.json");
+    }
+    if let Ok(home) = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")) {
+        return std::path::PathBuf::from(home).join(".config").join("mytool").join("state.json");
+    }
+    std::path::PathBuf::from("mytool-state.json")
 }
 
 fn apply_theme_config(theme_config: std::rc::Rc<ThemeConfig>, cx: &mut App) {
@@ -27,7 +45,14 @@ fn apply_theme_config(theme_config: std::rc::Rc<ThemeConfig>, cx: &mut App) {
 
 impl Default for State {
     fn default() -> Self {
-        Self { theme: "Default Light".into(), scrollbar_mode: None, show_fps_monitor: None }
+        Self {
+            theme: "Default Light".into(),
+            scrollbar_mode: None,
+            show_fps_monitor: None,
+            font_size: None,
+            radius: None,
+            list_active_highlight: None,
+        }
     }
 }
 
@@ -37,12 +62,28 @@ fn save_state(cx: &mut App) {
         theme: cx.theme().theme_name().clone(),
         scrollbar_mode: Some(cx.theme().scrollbar_mode),
         show_fps_monitor: Some(AppState::global(cx).show_fps_monitor),
+        font_size: Some(cx.theme().font_size.as_f32()),
+        radius: Some(cx.theme().radius.as_f32()),
+        list_active_highlight: Some(cx.theme().list.active_highlight),
     };
 
     if let Ok(json) = serde_json::to_string_pretty(&state) {
-        // Ignore write errors - if STATE_FILE doesn't exist or can't be written, do nothing
-        let _ = std::fs::write(STATE_FILE, json);
+        let path = state_file_path();
+        if let Some(parent) = path.parent()
+            && let Err(err) = std::fs::create_dir_all(parent)
+        {
+            tracing::warn!("Failed to create state directory {:?}: {}", parent, err);
+            return;
+        }
+        if let Err(err) = std::fs::write(&path, json) {
+            tracing::warn!("Failed to write state file {:?}: {}", path, err);
+        }
     }
+}
+
+pub fn persist_state(cx: &mut App) {
+    #[cfg(not(target_family = "wasm"))]
+    save_state(cx);
 }
 
 pub fn init(cx: &mut App) {
@@ -62,7 +103,7 @@ pub fn init(cx: &mut App) {
     }
 
     let state = if cfg!(not(target_family = "wasm")) {
-        let json = std::fs::read_to_string(STATE_FILE).unwrap_or(String::default());
+        let json = std::fs::read_to_string(state_file_path()).unwrap_or_default();
         serde_json::from_str::<State>(&json).unwrap_or_default()
     } else {
         State::default()
@@ -84,6 +125,17 @@ pub fn init(cx: &mut App) {
     }
     if let Some(show_fps_monitor) = state.show_fps_monitor {
         AppState::global_mut(cx).show_fps_monitor = show_fps_monitor;
+    }
+    if let Some(font_size) = state.font_size {
+        Theme::global_mut(cx).font_size = gpui::px(font_size);
+    }
+    if let Some(radius) = state.radius {
+        let theme = Theme::global_mut(cx);
+        theme.radius = gpui::px(radius);
+        theme.radius_lg = if radius > 0.0 { gpui::px(radius + 2.0) } else { gpui::px(0.0) };
+    }
+    if let Some(list_active_highlight) = state.list_active_highlight {
+        Theme::global_mut(cx).list.active_highlight = list_active_highlight;
     }
     cx.refresh_windows();
 

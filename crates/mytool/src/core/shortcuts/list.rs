@@ -1,0 +1,398 @@
+use super::*;
+
+/// 获取所有快捷键配置
+
+pub fn get_all_shortcuts() -> Vec<ShortcutConfig> {
+    vec![
+        // 任务操作
+        ShortcutConfig {
+            action: "NewTask",
+            key: "cmd-n",
+            description: "新建任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "EditTask",
+            key: "cmd-e",
+            description: "编辑任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "DeleteTask",
+            key: "cmd-d",
+            description: "删除任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ToggleTaskComplete",
+            key: "cmd-enter",
+            description: "完成/取消完成任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ToggleTaskPin",
+            key: "cmd-p",
+            description: "置顶/取消置顶任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "DuplicateTask",
+            key: "cmd-shift-d",
+            description: "复制任务",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "AddLabel",
+            key: "cmd-l",
+            description: "添加标签",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetDueDate",
+            key: "cmd-t",
+            description: "设置截止日期",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ScheduleToday",
+            key: "cmd-shift-t",
+            description: "设为今天",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ScheduleTomorrow",
+            key: "cmd-alt-t",
+            description: "设为明天",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ScheduleNextWeek",
+            key: "cmd-alt-w",
+            description: "设为下周",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "ClearDueDate",
+            key: "cmd-shift-u",
+            description: "清除截止日期",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetTaskPriority",
+            key: "alt-p",
+            description: "循环任务优先级",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetPriorityHigh",
+            key: "alt-1",
+            description: "设为高优先级",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetPriorityMedium",
+            key: "alt-2",
+            description: "设为中优先级",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetPriorityLow",
+            key: "alt-3",
+            description: "设为低优先级",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "SetPriorityNone",
+            key: "alt-4",
+            description: "清除优先级",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "MoveTaskToProject",
+            key: "cmd-m",
+            description: "移动任务到项目",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "UndoLastTask",
+            key: "cmd-z",
+            description: "撤销任务操作",
+            category: ShortcutCategory::Task,
+        },
+        ShortcutConfig {
+            action: "RedoLastTask",
+            key: "cmd-shift-z",
+            description: "重做任务操作",
+            category: ShortcutCategory::Task,
+        },
+        // 导航
+        ShortcutConfig {
+            action: "ShowInbox",
+            key: "cmd-1",
+            description: "显示收件箱",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "ShowToday",
+            key: "cmd-2",
+            description: "显示今日任务",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "ShowScheduled",
+            key: "cmd-3",
+            description: "显示计划任务",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "ShowCompleted",
+            key: "cmd-4",
+            description: "显示已完成任务",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "ShowPinned",
+            key: "cmd-5",
+            description: "显示置顶任务",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "ShowLabels",
+            key: "cmd-6",
+            description: "显示标签视图",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "NextView",
+            key: "cmd-]",
+            description: "下一个看板",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "PreviousView",
+            key: "cmd-[",
+            description: "上一个看板",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "GoBack",
+            key: "cmd-left",
+            description: "后退",
+            category: ShortcutCategory::Navigation,
+        },
+        ShortcutConfig {
+            action: "GoForward",
+            key: "cmd-right",
+            description: "前进",
+            category: ShortcutCategory::Navigation,
+        },
+        // 搜索和过滤
+        ShortcutConfig {
+            action: "SearchTasks",
+            key: "cmd-f",
+            description: "搜索任务",
+            category: ShortcutCategory::Search,
+        },
+        ShortcutConfig {
+            action: "FilterByLabel",
+            key: "cmd-shift-l",
+            description: "按标签过滤",
+            category: ShortcutCategory::Search,
+        },
+        ShortcutConfig {
+            action: "FilterByProject",
+            key: "cmd-shift-p",
+            description: "按项目过滤",
+            category: ShortcutCategory::Search,
+        },
+        ShortcutConfig {
+            action: "ClearFilters",
+            key: "cmd-shift-c",
+            description: "清除过滤器",
+            category: ShortcutCategory::Search,
+        },
+        ShortcutConfig {
+            action: "ShowAllTasks",
+            key: "cmd-shift-h",
+            description: "显示全部并关闭过滤",
+            category: ShortcutCategory::Search,
+        },
+        ShortcutConfig {
+            action: "FilterByPriority",
+            key: "cmd-shift-1",
+            description: "按优先级过滤",
+            category: ShortcutCategory::Search,
+        },
+        // 选择和批量操作
+        ShortcutConfig {
+            action: "SelectAllTasks",
+            key: "cmd-a",
+            description: "选择所有任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "DeselectAll",
+            key: "escape",
+            description: "取消选择",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "SelectPreviousTask",
+            key: "up",
+            description: "选择上一个任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "SelectNextTask",
+            key: "down",
+            description: "选择下一个任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "BatchCompleteSelected",
+            key: "cmd-shift-enter",
+            description: "批量完成选中任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "BatchDeleteSelected",
+            key: "cmd-shift-delete",
+            description: "批量删除选中任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "BatchMoveSelected",
+            key: "cmd-shift-m",
+            description: "批量移动选中任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "MoveTaskUp",
+            key: "alt-up",
+            description: "当前任务上移",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "MoveTaskDown",
+            key: "alt-down",
+            description: "当前任务下移",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "IndentTask",
+            key: "tab",
+            description: "降为子任务",
+            category: ShortcutCategory::Selection,
+        },
+        ShortcutConfig {
+            action: "OutdentTask",
+            key: "shift-tab",
+            description: "升为同级任务",
+            category: ShortcutCategory::Selection,
+        },
+        // 项目和分区
+        ShortcutConfig {
+            action: "NewProject",
+            key: "cmd-shift-n",
+            description: "新建项目",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "NewSection",
+            key: "cmd-alt-n",
+            description: "新建分区",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "EditSection",
+            key: "cmd-alt-e",
+            description: "编辑分区",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "DeleteSection",
+            key: "cmd-alt-d",
+            description: "删除分区",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "EditProject",
+            key: "cmd-shift-e",
+            description: "编辑项目",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "DeleteProject",
+            key: "cmd-shift-delete",
+            description: "删除项目",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "ArchiveProject",
+            key: "cmd-shift-a",
+            description: "归档项目",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "ToggleProjectFavorite",
+            key: "cmd-shift-s",
+            description: "收藏当前项目",
+            category: ShortcutCategory::Project,
+        },
+        ShortcutConfig {
+            action: "ToggleLabelFavorite",
+            key: "cmd-alt-f",
+            description: "收藏当前标签",
+            category: ShortcutCategory::Project,
+        },
+        // 视图和窗口
+        ShortcutConfig {
+            action: "ToggleSidebar",
+            key: "cmd-b",
+            description: "切换侧边栏",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "ToggleFullscreen",
+            key: "cmd-shift-f",
+            description: "切换全屏",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "ZoomIn",
+            key: "cmd-=",
+            description: "放大",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "ZoomOut",
+            key: "cmd--",
+            description: "缩小",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "ResetZoom",
+            key: "cmd-0",
+            description: "重置缩放",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "RefreshView",
+            key: "cmd-r",
+            description: "刷新视图",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "OpenSettings",
+            key: "cmd-,",
+            description: "打开设置",
+            category: ShortcutCategory::View,
+        },
+        ShortcutConfig {
+            action: "OpenHelp",
+            key: "f1",
+            description: "打开帮助",
+            category: ShortcutCategory::View,
+        },
+    ]
+}

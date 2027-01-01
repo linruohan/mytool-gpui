@@ -1,4 +1,4 @@
-_version: 2
+﻿_version: 2
 gpui_component:
   Calendar:
     week.0:
@@ -3192,4 +3192,42 @@ todo:
     es: Guarda la tarea antes de añadir una subtarea
     fr: Enregistrez la tâche avant d'ajouter une sous-tâche
     de: Aufgabe zuerst speichern, dann Unteraufgabe hinzufügen
+
+
+  settings.font_size:
+    en: Font Size
+    zh-CN: 字体大小
+  settings.list_active_highlight:
+    en: List Active Highlight
+    zh-CN: 列表高亮
+  settings.scroll_scrolling:
+    en: Scrolling to show
+    zh-CN: 滚动时显示
+  settings.scroll_hover:
+    en: Hover to show
+    zh-CN: 悬停时显示
+  settings.radius_default:
+    en: 6px (default)
+    zh-CN: 6px（默认）
+  settings.border_radius:
+    en: Border Radius
+    zh-CN: 圆角
+  settings.font_large:
+    en: Large
+    zh-CN: 大
+  settings.font_medium:
+    en: Medium (default)
+    zh-CN: 中（默认）
+  settings.fps_monitor:
+    en: FPS Monitor
+    zh-CN: FPS 监控
+  settings.font_small:
+    en: Small
+    zh-CN: 小
+  settings.scrollbar:
+    en: Scrollbar
+    zh-CN: 滚动条
+  settings.scroll_always:
+    en: Always show
+    zh-CN: 始终显示
 
